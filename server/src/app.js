@@ -12,6 +12,7 @@ import healthRoutes from './routes/health.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
 import libraryRoutes from './routes/library.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
+import gameRoutes from './routes/game.routes.js';
 import { errorHandler } from './middlewares/error.js';
 import { notFound } from './middlewares/notFound.js';
 import { AppError } from './utils/AppError.js';
@@ -80,6 +81,7 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/quizzes', quizRoutes);
 app.use('/api/v1/library', libraryRoutes);
 app.use('/api/v1/uploads', uploadRoutes);
+app.use('/api/v1/games', gameRoutes);
 app.use('/api/v1', healthRoutes);
 
 app.use(notFound);

@@ -43,7 +43,7 @@ const assertOwner = (quiz, user) => {
 const titleCopy = (title) =>
   title.length > 108 ? `${title.slice(0, 108)} (copy)` : `${title} (copy)`;
 
-const questionToPlain = (question) => {
+export const questionToPlain = (question) => {
   const plain = typeof question.toObject === 'function' ? question.toObject() : question;
   return {
     type: plain.type,

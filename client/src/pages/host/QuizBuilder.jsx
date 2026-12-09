@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ListChecks, Loader2, Radio, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { gamesApi } from '../../api/games.js';
 import { quizzesApi } from '../../api/quizzes.js';
 import {
   changeQuestionType,
@@ -46,6 +47,7 @@ function BuilderSkeleton() {
 
 export default function QuizBuilder() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data, isLoading, isError, error, refetch } = useQuery({
@@ -59,6 +61,7 @@ export default function QuizBuilder() {
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState({ state: 'idle', message: 'Up to date' });
   const [activeKey, setActiveKey] = useState(null);
+  const [hosting, setHosting] = useState(false);
 
   const initialized = useRef(false);
   const editVersion = useRef(0);
@@ -226,6 +229,28 @@ export default function QuizBuilder() {
     mutate((previous) => ({ ...previous, ...patch }));
   };
 
+  const handleHost = async () => {
+    if (!draft || hosting) return;
+    if (!validation.valid) {
+      toast.error('Fix the highlighted fields before hosting.');
+      return;
+    }
+    if (dirty) {
+      const saved = await persist();
+      if (!saved) return;
+    }
+    setHosting(true);
+    try {
+      const game = await gamesApi.create({ quizId: draft.id });
+      toast.success(`Game ${game.pin} is live.`);
+      navigate(`/host/game/${game.pin}`);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setHosting(false);
+    }
+  };
+
   if (isLoading || (!draft && !isError)) return <BuilderSkeleton />;
 
   if (isError || !draft) {
@@ -303,7 +328,7 @@ export default function QuizBuilder() {
           >
             <Save className="h-4 w-4" /> Save
           </Button>
-          <Button onClick={() => toast.info('Live hosting arrives with the game engine milestone.')}>
+          <Button onClick={handleHost} loading={hosting} disabled={status.state === 'saving'}>
             <Radio className="h-4 w-4" /> Host live
           </Button>
         </div>

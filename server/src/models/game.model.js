@@ -15,6 +15,7 @@ const distributionSchema = new mongoose.Schema(
   {
     key: { type: String, required: true },
     count: { type: Number, default: 0 },
+    isCorrect: { type: Boolean, default: false },
   },
   { _id: false },
 );

@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { gamesApi } from '../../api/games.js';
 import { quizzesApi } from '../../api/quizzes.js';
 import { defaultQuestion, toQuizPayload } from '../../lib/quizDraft.js';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js';
@@ -198,6 +199,16 @@ export default function QuizList() {
     onError: (mutationError) => toast.error(mutationError.message),
   });
 
+  const hostMutation = useMutation({
+    mutationFn: (quizId) => gamesApi.create({ quizId }),
+    onSuccess: (game) => {
+      toast.success(`Game ${game.pin} is live.`);
+      queryClient.invalidateQueries({ queryKey: ['games'] });
+      navigate(`/host/game/${game.pin}`);
+    },
+    onError: (mutationError) => toast.error(mutationError.message),
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (id) => quizzesApi.remove(id),
     onSuccess: () => {
@@ -288,6 +299,7 @@ export default function QuizList() {
           {quizzes.map((quiz) => {
             const duplicatePending =
               duplicateMutation.isPending && duplicateMutation.variables === quiz.id;
+            const hosting = hostMutation.isPending && hostMutation.variables === quiz.id;
             const isPublic = quiz.visibility === 'PUBLIC';
             return (
               <article key={quiz.id} className="card group overflow-hidden">
@@ -343,12 +355,17 @@ export default function QuizList() {
                   <div className="ml-auto flex items-center gap-0.5">
                     <button
                       type="button"
-                      onClick={() => toast.info('Live hosting arrives with the game engine milestone.')}
-                      className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-brand-soft hover:text-brand"
+                      onClick={() => hostMutation.mutate(quiz.id)}
+                      disabled={hosting}
+                      className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-brand-soft hover:text-brand disabled:opacity-50"
                       title="Host live"
                       aria-label={`Host ${quiz.title} live`}
                     >
-                      <Radio className="h-4 w-4" />
+                      {hosting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Radio className="h-4 w-4" />
+                      )}
                     </button>
                     <button
                       type="button"

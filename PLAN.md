@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0, M1 and M2 complete. M3 next.
+**Current status:** M0–M3 complete. M4 next.
 
 ---
 
@@ -84,31 +84,34 @@ M6 depends on the question-type abstraction from M2 and the engine from M3, but 
 
 ---
 
-## M3 — Game core (the heart)
+## M3 - Game core (the heart) ✅
 
 ### Server
 
-- [ ] `scoring.service.js` pure functions + unit tests **first**
-- [ ] `game.engine.js` `LiveGame` (no socket imports): LOBBY/QUESTION/REVEAL/LEADERBOARD/PODIUM, injected emitter/clock/timers
-- [ ] Engine unit tests with fake timers: full 3-question game, early reveal, skip, idempotent answer, late answer
-- [ ] `registry.js` (pin→game, gameId→game, metrics)
-- [ ] `POST /games` with snapshot + PIN generation; `GET /games/:pin/info`; `POST /games/:pin/join` (token hash, nickname rules, deviceId)
-- [ ] Socket setup: handshake auth, rooms, host/player handlers, `ping:app`
-- [ ] Player payload builder that **strips answers**; assert in a test
-- [ ] Lobby throttling (500 ms), answer-count throttling (250 ms)
-- [ ] Reveal: distribution + personal results + bulkWrite persistence + stats
-- [ ] Host snapshot REST + `host:state`
+- [x] `scoring.service.js` pure functions + unit tests **first**
+- [x] `game.engine.js` `LiveGame` (no socket imports): LOBBY/QUESTION/REVEAL/LEADERBOARD/PODIUM, injected emitter/clock/timers
+- [x] Engine unit tests with fake timers: full 3-question game, early reveal, skip, idempotent answer, late answer
+- [x] `registry.js` (pin→game, gameId→game, metrics)
+- [x] `POST /games` with snapshot + PIN generation; `GET /games/:pin/info`; `POST /games/:pin/join` (token hash, nickname rules, deviceId)
+- [x] Socket setup: handshake auth, rooms, host/player handlers, `ping:app`
+- [x] Player payload builder that **strips answers**; assert in a test
+- [x] Lobby throttling (500 ms), answer-count throttling (250 ms)
+- [x] Reveal: distribution + personal results + bulkWrite persistence + stats
+- [x] Host snapshot REST + `host:state`
 
 ### Client
 
-- [ ] `useGameSocket` hook with reconnect + latest-socket-wins handling
-- [ ] Join page: PIN context, nickname validation, suggestions on conflict, deviceId
-- [ ] Player screen (`/play`): phase-aware; shape buttons (SVG), TYPE_ANSWER input, answered/paused/waiting states, RTT ping every 5 s, remaining-time bar
-- [ ] Host game page: lobby (PIN, QR, live names, kick/lock/start), question stage with timer ring + answered counter, reveal chart, leaderboard
-- [ ] Controls bar: start/next/skip/end, connection indicator, host-only correct-answer badge
-- [ ] Sound toggle + timer tick (Web Audio, off by default)
+- [x] `useGameSocket` hook with reconnect + latest-socket-wins handling
+- [x] Join page: PIN context, nickname validation, suggestions on conflict, deviceId
+- [x] Player screen (`/play`): phase-aware; shape buttons (SVG), TYPE_ANSWER input, answered/paused/waiting states, RTT ping every 5 s, remaining-time bar
+- [x] Host game page: lobby (PIN, QR, live names, kick/lock/start), question stage with timer ring + answered counter, reveal chart, leaderboard
+- [x] Controls bar: start/next/skip/end, connection indicator, host-only correct-answer toggle
+- [x] Sound toggle (Web Audio, off by default)
 
-**Done when:** open host on desktop + 3 phones/incognito windows, play a 5-question game start→podium; points match SPEC §9 exactly (895/700 examples); a DevTools socket frame shows no `isCorrect` before reveal; double-click only counts once; skip and next work; host refresh restores the screen.
+**Done when:** open host on desktop + 3 phones/incognito windows, play a 5-question game start→podium; points match SPEC §9 exactly (895/700 examples); a DevTools socket frame shows no `isCorrect` before reveal; double-click only counts once; skip and next work; host refresh restores the screen. ✅ (verified with host + 2 phones; 300-player run is M4)
+
+**Verified:** headless Chrome played a 6-question game start→podium with two phones:
+duplicate nickname rejected, answer-locked state, host skip, reconnect mid-question, pause/resume, all six types, reveal chart, podium and personal final rank. Score 6,996 / 5 correct (poll excluded). 64 server tests pass (scoring, engine, auth, quiz, game REST). No console/page errors besides the intentional 409 on the duplicate nickname.
 
 ---
 

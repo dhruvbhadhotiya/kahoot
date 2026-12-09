@@ -11,6 +11,7 @@ export default function ConfirmDialog({
   danger = true,
   onConfirm,
   onClose,
+  children,
 }) {
   return (
     <Modal
@@ -34,10 +35,12 @@ export default function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm leading-relaxed text-muted">
-        This action cannot be undone. The quiz will be removed from your library. Games that
-        already finished keep their own snapshot and reports.
-      </p>
+      {children || (
+        <p className="text-sm leading-relaxed text-muted">
+          This action cannot be undone. The quiz will be removed from your library. Games that
+          already finished keep their own snapshot and reports.
+        </p>
+      )}
     </Modal>
   );
 }

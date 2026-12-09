@@ -39,7 +39,7 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 |---|---|
 | Foundation (auth, DB fallback, shell) | ✅ Done |
 | Quiz builder + library | ✅ Done |
-| Live game engine + sockets | ⏳ M3 |
+| Live game engine + sockets | ✅ Done |
 | Reconnect, pause, 300-player load test | ⏳ M4 |
 | AI generation, reports, admin | ⏳ M5 |
 | Slider questions + team mode | ⏳ M6 |
@@ -59,16 +59,15 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 - [x] Drag-to-reorder questions, images, time limits, points multipliers, autosave
 - [x] Public library with search, subject filters, preview and copy
 - [x] Image uploads (local storage) with MIME + size checks
+- [x] Live game: PIN + QR lobby, host controls, server timers, early reveal
+- [x] Speed/streak/double-point scoring, MULTI partial credit, typed answers, sliders, polls
+- [x] Separate projector and phone layouts, reveal chart, leaderboard, podium
+- [x] Player reconnect by token, pause/resume, duplicate-socket handling
 
 ### Planned (P0/P1)
 
 - [ ] AI generation from a topic or text PDF, with human review before saving
-- [ ] Launch game: unique 6-digit PIN, QR code, live lobby, lock/kick
-- [ ] Server-authoritative phases and timers (LOBBY → QUESTION → REVEAL → LEADERBOARD → PODIUM)
-- [ ] Speed + streak scoring, latency compensation, double points, no answer leak
-- [ ] Player controller with reconnect-by-token; host pause/resume
 - [ ] Reports: per-question accuracy, hardest questions, player table, CSV
-- [ ] Public library: search, preview, copy
 - [ ] Admin: users, moderation, live metrics
 - [ ] 300-player load test
 

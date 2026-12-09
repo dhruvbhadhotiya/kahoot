@@ -24,8 +24,10 @@ export const authLimiter = rateLimit({
 
 export const joinLimiter = rateLimit({
   ...base,
+  // A classroom behind one NAT can legitimately join 300 players in a minute,
+  // and the load test does the same from localhost.
   windowMs: 60 * 1000,
-  max: 60,
+  max: 500,
 });
 
 export const uploadLimiter = rateLimit({

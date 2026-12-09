@@ -3,10 +3,14 @@ import app from './app.js';
 import { env } from './config/env.js';
 import { connectDB, disconnectDB, getDbMode } from './config/db.js';
 import { seed } from '../scripts/seed.js';
+import { cleanupStaleGames } from './services/game.service.js';
+import { initSocket } from './realtime/index.js';
 import { logger } from './utils/logger.js';
 
 const bootstrap = async () => {
   const mode = await connectDB();
+
+  await cleanupStaleGames();
 
   if (mode === 'memory') {
     logger.info('Seeding demo accounts for the in-memory database...');
@@ -14,9 +18,7 @@ const bootstrap = async () => {
   }
 
   const server = http.createServer(app);
-
-  // Socket.io is attached here in M3. Keeping the HTTP server explicit makes
-  // that a one-line change instead of a refactor.
+  initSocket(server);
 
   server.listen(env.port, () => {
     logger.info(`QuizBlitz API listening on http://localhost:${env.port} (db: ${getDbMode()})`);

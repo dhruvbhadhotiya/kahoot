@@ -90,3 +90,18 @@ Files created: ... Decisions: ... Bugs found: ...
 - Headless Chrome (Puppeteer, temp tooling): landing → login → grid → builder → add/delete question → autosave → library → preview, with zero page/console errors.
 - Mobile 390px: no horizontal overflow on landing or quiz grid.
 - `npm test` → 21/21. `npm run build` → success.
+
+### M3 — Game core (engine + sockets + projector/phone)
+
+**Prompt**
+> Build the live game: pure scoring functions, a socket-free phase machine with server timers, throttled fan-out, REST create/join with hashed player tokens, socket auth/rooms, and separate projector and phone screens for all phases.
+
+**Outcome**
+- Server: `scoring.service.js` (speed, streak, MULTI ratio, type normalisation, slider tolerance, poll), `game.engine.js` (LOBBY→QUESTION→REVEAL→LEADERBOARD→PODIUM, early reveal, skip, pause/resume, host socket tracking), registry, throttled emitter (lobby 500 ms, count 250 ms), serialised persistence queue, game REST + socket handlers.
+- Client: join screen with suggestions, phone controller (shapes/colours, multi-select, typed answer, slider, RTT compensation, locked state), projector screen (QR lobby, timer ring, answer counts, reveal chart, leaderboard, podium/confetti), controls, sound toggle.
+- Tests: 34 scoring/engine tests + 9 game REST tests; 64 total.
+- Bug found: `express-mongo-sanitize` + `sanitizeFilter` and a DB-only join guard (fixed); result header score was stale until a snapshot (fixed by updating `me` on `answer:result`).
+
+**Verified**
+- Two-phone headless playthrough of all six question types, host skip, pause/resume, mid-question reload, duplicate nickname, leaderboard and podium; no page errors.
+- Reconnect restored the current question and score; the phone was not falsely marked as answered.
