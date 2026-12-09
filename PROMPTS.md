@@ -156,3 +156,17 @@ Slider questions + team mode selected; assignment mode and Redis adapter out of 
 - Fresh boot auto-seeds 6 quizzes / 3 reports; host1 report list shows all three finished games.
 - Seed CLI `--reset`: 3 users, 6 quizzes, 3 games, 35 players; second run is a no-op.
 - 82 tests pass; production build passes.
+
+### Post-M7 — Live AI endpoint + Wi-Fi
+
+**Prompt**
+> Use this OpenAI-compatible Gemini endpoint (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`) and make the dev server reachable from phones on the same Wi-Fi.
+
+**Outcome**
+- AI service now supports any OpenAI-compatible `/chat/completions` endpoint with Bearer auth, JSON response format, token usage and the existing Zod validation/repair flow. Native Gemini remains when `AI_BASE_URL` is empty. Key stored only in the gitignored `server/.env`.
+- Vite binds `0.0.0.0`; private LAN origins are allowed in development; the lobby warns when opened on `localhost`; QR uses the LAN origin.
+- Tests forced to `AI_PROVIDER=mock` so they never spend quota.
+
+**Verified**
+- Real request: 2-question topic → provider `gemini` → validated drafts (201).
+- LAN: `http://192.168.31.23:5173` loads, proxies the API, and host Socket.io reaches “Live” via the Vite WebSocket proxy.

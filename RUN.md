@@ -38,6 +38,21 @@ is required for the demo.
 
 Players do not need an account: open the landing page, enter a live game PIN, and pick a nickname.
 
+## Use from phones on the same Wi-Fi
+
+1. Start with `npm run dev`.
+2. Vite prints two URLs. Use the **Network** one on the host laptop, for example
+   `http://192.168.1.23:5173` — not `localhost`.
+3. The host lobby QR code uses the page's current address, so it will then point phones at the
+   Wi-Fi URL automatically.
+4. Phones must be on the same Wi-Fi. If Windows Firewall prompts, allow Node.js on **Private
+   networks**.
+5. Guest Wi-Fi / AP isolation can block device-to-device traffic; use a normal network.
+
+Only port **5173** needs to be reachable from phones: Vite proxies `/api` and `/socket.io` to the
+API on port 5000. If the host page was opened at `localhost`, the lobby shows a warning because
+phones cannot resolve your laptop's `localhost`.
+
 ## Run with a real MongoDB
 
 1. Copy the example environment file:
@@ -87,16 +102,23 @@ npm --prefix server run seed -- --reset
 Edit `server/.env`:
 
 ```env
-# Real AI instead of the deterministic mock
-GEMINI_API_KEY=your_key
+# Real AI instead of the deterministic mock.
+# This example uses Google's OpenAI-compatible Gemini endpoint;
+# any OpenAI-compatible /chat/completions endpoint works.
 AI_PROVIDER=gemini
-AI_MODEL=gemini-2.5-flash
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+AI_API_KEY=your_key_here
+AI_MODEL=gemini-3.5-flash-lite
+
+# Optional legacy native Gemini key (AI_API_KEY takes priority)
+# GEMINI_API_KEY=
 
 # Cloudinary instead of server/uploads/
 CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
 ```
 
-Without a Gemini key the AI review flow still works with clearly labelled mock drafts.
+Without an AI key the review flow still works with clearly labelled mock drafts. Keep `.env` out of
+git; it is already ignored.
 
 ## Troubleshooting
 

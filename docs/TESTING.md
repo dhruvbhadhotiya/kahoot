@@ -66,8 +66,9 @@ See [`LOADTEST.md`](LOADTEST.md).
 | Admin deactivate host | Login blocked, JWT requests 401/403 |
 | 360 px phone | No horizontal scroll |
 
-## Known testing gap
+## AI provider test
 
-The Gemini provider path was implemented against the v1beta `generateContent` JSON API but
-was exercised only through the mock provider because no key was configured in this environment.
-Configure `GEMINI_API_KEY` + `AI_PROVIDER=gemini` to hit the real API.
+The real provider path was exercised with an OpenAI-compatible Gemini endpoint
+(`/v1beta/openai/chat/completions`, model `gemini-3.5-flash-lite`): a 2-question topic request
+returned validated drafts with HTTP 201. The automated test suite forces `AI_PROVIDER=mock` so it
+never spends API quota. The key is stored only in the gitignored `server/.env`.

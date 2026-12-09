@@ -35,7 +35,11 @@ npm run dev
 ```
 
 Open http://localhost:5173. No MongoDB or `.env` is required: the server starts an in-memory
-MongoDB and seeds the demo data automatically. See [`RUN.md`](RUN.md) for the full guide,
+MongoDB and seeds the demo data automatically.
+
+**Phones on the same Wi-Fi:** open the **Network** URL Vite prints (e.g.
+`http://192.168.1.23:5173`) on the host laptop, not `localhost`. The QR code then uses that LAN
+address. Allow Node.js on Private networks in Windows Firewall. See [`RUN.md`](RUN.md) for details,
 troubleshooting and real-database setup.
 
 ## Tech Stack
@@ -137,8 +141,10 @@ npm --prefix server run seed -- --reset
 In memory mode the running server already seeds on every boot; the `seed` command is mainly for a
 real `MONGO_URI` (or for checking the seed in a separate process).
 
-**Gemini:** set `GEMINI_API_KEY` and `AI_PROVIDER=gemini` in `server/.env`; without a key the mock
-provider is used and the review screen shows a "Mock AI" badge.
+**AI:** set `AI_PROVIDER=gemini`, `AI_BASE_URL` and `AI_API_KEY` in `server/.env`; without a key
+the mock provider is used and the review screen shows a "Mock AI" badge. The implementation supports
+any OpenAI-compatible `/chat/completions` endpoint; the default example uses Gemini's OpenAI-compatible
+API. `GEMINI_API_KEY` is a legacy fallback. `.env` is gitignored - never commit the key.
 
 **Images:** local `server/uploads/` by default; set `CLOUDINARY_URL` to use Cloudinary instead.
 
@@ -205,9 +211,9 @@ npm run loadtest
 - Single Node process; no Redis adapter / horizontal scaling.
 - Text-based PDFs only (no OCR).
 - Kick blocking uses token/nickname/device, not IP (classrooms share one NAT IP).
-- The real Gemini provider path is implemented but was tested through the mock provider in this
-  environment (no key configured).
 - Deployment is intentionally deferred; local setup is complete and reproducible.
+- Wi-Fi mode binds Vite to all interfaces for development. Use `CLIENT_URL` plus a production
+  build/reverse proxy for a permanent LAN deployment.
 
 ---
 

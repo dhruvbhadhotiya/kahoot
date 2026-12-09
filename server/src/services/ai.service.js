@@ -251,11 +251,90 @@ const parseJsonResponse = (text) => {
   return { questions: parsed.questions };
 };
 
-const callGemini = async ({ prompt }) => {
-  if (!env.geminiApiKey) {
-    throw new AppError(502, 'AI_PROVIDER_ERROR', 'GEMINI_API_KEY is not configured.');
+const callOpenAiCompatible = async ({ prompt }) => {
+  const base = env.aiBaseUrl.replace(/\/+$/, '');
+  const endpoint = base.endsWith('/chat/completions')
+    ? base
+    : `${base}/chat/completions`;
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.aiApiKey}`,
+      },
+      body: JSON.stringify({
+        model: env.aiModel,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are an expert quiz writer. Return only the requested JSON object, with no markdown or commentary.',
+          },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.7,
+        response_format: { type: 'json_object' },
+        max_tokens: 8192,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (error) {
+    throw new AppError(
+      502,
+      'AI_PROVIDER_ERROR',
+      `Could not reach the AI provider: ${error.message}`,
+    );
   }
 
+  const bodyText = await response.text();
+  if (!response.ok) {
+    throw new AppError(
+      502,
+      'AI_PROVIDER_ERROR',
+      `AI provider returned ${response.status}: ${bodyText.slice(0, 300)}`,
+    );
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(bodyText);
+  } catch {
+    throw new AppError(502, 'AI_PROVIDER_ERROR', 'The AI provider returned unreadable JSON.');
+  }
+
+  const messageContent = payload?.choices?.[0]?.message?.content;
+  const text =
+    typeof messageContent === 'string'
+      ? messageContent
+      : messageContent
+        ? JSON.stringify(messageContent)
+        : '';
+
+  if (!text) {
+    throw new AppError(
+      502,
+      'AI_PROVIDER_ERROR',
+      'The AI provider returned no text (the prompt may have been blocked).',
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = parseJsonResponse(text);
+  } catch {
+    throw new AppError(502, 'AI_PROVIDER_ERROR', 'The AI provider did not return valid JSON.');
+  }
+
+  return {
+    questions: parsed.questions,
+    tokensUsed: payload?.usage?.total_tokens || 0,
+  };
+};
+
+const callGeminiNative = async ({ prompt }) => {
   let response;
   try {
     response = await fetch(
@@ -266,7 +345,7 @@ const callGemini = async ({ prompt }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-goog-api-key': env.geminiApiKey,
+          'x-goog-api-key': env.aiApiKey,
         },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -288,7 +367,7 @@ const callGemini = async ({ prompt }) => {
     throw new AppError(
       502,
       'AI_PROVIDER_ERROR',
-      `Gemini returned ${response.status}: ${bodyText.slice(0, 200)}`,
+      `Gemini returned ${response.status}: ${bodyText.slice(0, 300)}`,
     );
   }
 
@@ -321,6 +400,17 @@ const callGemini = async ({ prompt }) => {
     questions: parsed.questions,
     tokensUsed: payload?.usageMetadata?.totalTokenCount || 0,
   };
+};
+
+const callGemini = async ({ prompt }) => {
+  if (!env.aiApiKey) {
+    throw new AppError(
+      502,
+      'AI_PROVIDER_ERROR',
+      'AI_API_KEY (or GEMINI_API_KEY) is not configured.',
+    );
+  }
+  return env.aiBaseUrl ? callOpenAiCompatible({ prompt }) : callGeminiNative({ prompt });
 };
 
 const mockQuestion = (type, topic, index, difficulty) => {
@@ -405,7 +495,7 @@ const callMock = ({ topic, count, types, difficulty }) => ({
 });
 
 const chooseProvider = () => {
-  if (env.aiProvider === 'gemini' && env.geminiApiKey) return 'gemini';
+  if (env.aiProvider !== 'mock' && env.aiApiKey) return 'gemini';
   return 'mock';
 };
 

@@ -61,7 +61,7 @@ Validation is enforced by Zod and by the Mongoose question schema (two layers).
 | POST | `/ai/regenerate` | host | `{question,type,difficulty,topic?}` → one draft |
 | GET | `/ai/jobs/:id` | owner | Job + drafts (refresh-safe review) |
 
-No `GEMINI_API_KEY` (or `AI_PROVIDER=mock`) → deterministic mock drafts. PDFs must be text-based, ≤10 MB; extracted text is capped at 12,000 characters.
+The provider is configured with `AI_BASE_URL` (any OpenAI-compatible `/chat/completions` endpoint), `AI_API_KEY` and `AI_MODEL`. No key (or `AI_PROVIDER=mock`) → deterministic mock drafts. `GEMINI_API_KEY` remains a legacy fallback for the native API. PDFs must be text-based, ≤10 MB; extracted text is capped at 12,000 characters.
 
 ## Games
 

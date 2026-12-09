@@ -89,6 +89,9 @@ function PlayerChip({ player, teamColor, teamName, onKick }) {
 function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
   const { game, players = [] } = snapshot;
   const joinUrl = `${window.location.origin}/join/${game.pin}`;
+  const openedOnLocalhost = ['localhost', '127.0.0.1', '::1'].includes(
+    window.location.hostname,
+  );
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
@@ -120,6 +123,14 @@ function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
             </p>
           </div>
         </div>
+
+        {openedOnLocalhost ? (
+          <div className="mt-4 rounded-xl border border-[#D89E00]/30 bg-[#FFF4CC] px-3 py-2.5 text-xs leading-relaxed text-[#6B4E00]">
+            <strong>Phones cannot open localhost.</strong> Open the host screen using the Vite
+            <em> Network</em> URL (for example <code>http://192.168.x.x:5173</code>) and the QR code
+            will point to that Wi-Fi address. The terminal prints it when `npm run dev` starts.
+          </div>
+        ) : null}
 
         <div className="mt-7 flex flex-wrap gap-2">
           <Button size="lg" onClick={onStart} disabled={players.length === 0 || pending} loading={pending}>

@@ -47,8 +47,9 @@ export const env = {
   clientUrls,
 
   aiProvider: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
-  geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
-  aiModel: process.env.AI_MODEL || 'gemini-2.5-flash',
+  aiBaseUrl: (process.env.AI_BASE_URL || '').trim().replace(/\/+$/, ''),
+  aiApiKey: (process.env.AI_API_KEY || process.env.GEMINI_API_KEY || '').trim(),
+  aiModel: process.env.AI_MODEL || 'gemini-3.5-flash-lite',
 
   cloudinaryUrl: (process.env.CLOUDINARY_URL || '').trim(),
 

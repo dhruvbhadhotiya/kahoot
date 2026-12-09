@@ -16,7 +16,7 @@
 | Database | **MongoDB via Mongoose 8**, with automatic **in-memory fallback** | Zero-setup demo; Atlas/local when available |
 | Auth | **JWT Bearer access token**, 7-day expiry, stored in `localStorage` | Simple, consistent, matches PS API table |
 | Passwords | `bcryptjs`, 10 rounds | No native build step on Windows |
-| AI | **Google Gemini** (`GEMINI_API_KEY`), model configurable; deterministic **mock provider** fallback | Demos without a key |
+| AI | **OpenAI-compatible Gemini** (`AI_BASE_URL` + `AI_API_KEY`), model configurable; deterministic **mock provider** fallback | Demos without a key |
 | Admin | Full P1 panel (users, moderation, metrics) | Chosen scope |
 | P2 bonuses | **Slider questions** + **Team mode** | Chosen scope |
 | Deployment | Local-first now, configs later | Chosen scope |
@@ -168,8 +168,11 @@ CLIENT_URL=http://localhost:5173
 
 # AI (leave key empty to use the deterministic mock provider)
 AI_PROVIDER=gemini           # gemini | mock
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+AI_API_KEY=
+AI_MODEL=gemini-3.5-flash-lite
+# Optional legacy fallback
 GEMINI_API_KEY=
-AI_MODEL=gemini-2.5-flash
 
 # Media (optional; falls back to local uploads/)
 CLOUDINARY_URL=
@@ -606,7 +609,7 @@ POLL: points = 0, correct = null, streak unchanged (never broken)
 2. `POST /ai/generate` (multipart):
    - `multer` memory storage, PDF only, ≤ 10 MB.
    - `pdf-parse`: use `require('pdf-parse/lib/pdf-parse.js')` to avoid its debug entrypoint; extract text; require > 200 chars; truncate to **12,000 chars**.
-   - Build a prompt asking for strict JSON. Send to Gemini (`generateContent` with `responseMimeType: application/json`).
+   - Build a prompt asking for strict JSON. Send to an OpenAI-compatible `/chat/completions` endpoint (`AI_BASE_URL`, `AI_API_KEY`, JSON response format). A native Gemini `generateContent` path remains when `AI_BASE_URL` is empty.
    - Validate with Zod (`aiDraftSchema`). On schema failure: one repair attempt with the validation errors; then `AI_INVALID_OUTPUT`.
    - Save an `aijobs` document (`status: DONE|FAILED`, drafts, provider, tokens).
    - Return drafts. **Never write to `quizzes`.**

@@ -37,12 +37,16 @@ app.use(
   }),
 );
 
+const PRIVATE_LAN_ORIGIN =
+  /^https?:\/\/(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?::\d+)?$/;
+
 const allowOrigin = (origin) => {
   if (!origin) return true; // curl, server-to-server, same-origin
   const normalized = origin.replace(/\/+$/, '');
   if (env.clientUrls.includes(normalized)) return true;
-  if (env.nodeEnv !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized)) {
-    return true;
+  if (env.nodeEnv !== 'production') {
+    const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized);
+    if (isLocalhost || PRIVATE_LAN_ORIGIN.test(normalized)) return true;
   }
   return false;
 };
