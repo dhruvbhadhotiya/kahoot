@@ -11,7 +11,8 @@
     "start": "node src/index.js",
     "seed": "node scripts/seed.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "loadtest": "node loadtest/join-and-answer.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.9",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.0.0",
     "vitest": "^3.0.5"
   },

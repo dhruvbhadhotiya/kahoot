@@ -324,4 +324,38 @@ describe('snapshots and leaks', () => {
     expect(snapshot.question.remainingMs).toBe(15000);
     expect(snapshot.me.answered).toBe(false);
   });
+
+  it('restores the reveal and leaderboard after reconnecting', () => {
+    const { game } = createGame();
+    game.start();
+    game.submitAnswer('p1', { optionIds: ['a'] }, { receivedAt: Date.now() + 1000 });
+    game.submitAnswer('p2', { optionIds: ['b'] }, { receivedAt: Date.now() + 1000 });
+
+    const revealSnapshot = game.playerSnapshot('p1');
+    expect(revealSnapshot.game.phase).toBe('REVEAL');
+    expect(revealSnapshot.reveal.correctIds).toEqual(['a']);
+    expect(revealSnapshot.reveal.my.correct).toBe(true);
+    expect(revealSnapshot.reveal.my.points).toBeGreaterThan(0);
+
+    game.next();
+    const boardSnapshot = game.playerSnapshot('p1');
+    expect(boardSnapshot.game.phase).toBe('LEADERBOARD');
+    expect(boardSnapshot.leaderboard.top[0].nickname).toBe('Aditya');
+    expect(boardSnapshot.me.rank).toBe(1);
+  });
+
+  it('restores the podium and personal final rank', () => {
+    const { game, events } = createGame({ questions: [questions[0]] });
+    game.start();
+    game.submitAnswer('p1', { optionIds: ['a'] }, { receivedAt: Date.now() + 1000 });
+    game.submitAnswer('p2', { optionIds: ['a'] }, { receivedAt: Date.now() + 2000 });
+    game.next();
+
+    const snapshot = game.playerSnapshot('p1');
+    expect(snapshot.game.phase).toBe('PODIUM');
+    expect(snapshot.podium.top3).toHaveLength(2);
+    expect(snapshot.me.rank).toBe(1);
+    expect(lastEvent(events, 'player:final', 'p1')).toBeTruthy();
+    expect(lastEvent(events, 'player:final', 'p2')).toBeTruthy();
+  });
 });

@@ -1,0 +1,40 @@
+{
+  "when": "2026-12-09T10:47:50.676Z",
+  "baseUrl": "http://localhost:5000",
+  "runId": "mxg07ynq",
+  "pin": "620076",
+  "playersRequested": 300,
+  "playersJoined": 300,
+  "questions": 5,
+  "join": {
+    "totalDurationMs": 2172,
+    "rest": {
+      "count": 300,
+      "p50": 135.4,
+      "p95": 201.9,
+      "p99": 245.4,
+      "max": 311.2
+    },
+    "socket": {
+      "count": 300,
+      "p50": 773.8,
+      "p95": 1045.8,
+      "p99": 1067.3,
+      "max": 1219.8
+    }
+  },
+  "answers": {
+    "acked": 1500,
+    "expected": 1500,
+    "rejected": 0,
+    "latency": {
+      "count": 1500,
+      "p50": 1,
+      "p95": 1.7,
+      "p99": 2.9,
+      "max": 25.5
+    }
+  },
+  "errors": [],
+  "errorCount": 0
+}

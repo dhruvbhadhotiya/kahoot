@@ -40,7 +40,7 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 | Foundation (auth, DB fallback, shell) | ✅ Done |
 | Quiz builder + library | ✅ Done |
 | Live game engine + sockets | ✅ Done |
-| Reconnect, pause, 300-player load test | ⏳ M4 |
+| Reconnect, pause, 300-player load test | ✅ Done |
 | AI generation, reports, admin | ⏳ M5 |
 | Slider questions + team mode | ⏳ M6 |
 | Seed data, docs, polish | ⏳ M7 |
@@ -63,13 +63,14 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 - [x] Speed/streak/double-point scoring, MULTI partial credit, typed answers, sliders, polls
 - [x] Separate projector and phone layouts, reveal chart, leaderboard, podium
 - [x] Player reconnect by token, pause/resume, duplicate-socket handling
+- [x] Kick + device blocking, first-socket-wins duplicate sessions, stale-game boot cleanup
+- [x] 300-player load test — ack p95 **1.7 ms**, join p95 **202 ms** (see `docs/LOADTEST.md`)
 
 ### Planned (P0/P1)
 
 - [ ] AI generation from a topic or text PDF, with human review before saving
 - [ ] Reports: per-question accuracy, hardest questions, player table, CSV
 - [ ] Admin: users, moderation, live metrics
-- [ ] 300-player load test
 
 ## Architecture
 
@@ -145,6 +146,7 @@ Players never need an account — they join with a PIN and a nickname.
 | `npm run dev` | Run API + Vite together |
 | `npm run seed` | Seed demo accounts (and later quizzes/games) |
 | `npm test` | Server unit + integration tests (Vitest) |
+| `npm run loadtest` | 300 simulated players, 5 questions, latency report |
 | `npm run build` | Production build of the client |
 
 ## API Documentation

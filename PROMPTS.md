@@ -105,3 +105,20 @@ Files created: ... Decisions: ... Bugs found: ...
 **Verified**
 - Two-phone headless playthrough of all six question types, host skip, pause/resume, mid-question reload, duplicate nickname, leaderboard and podium; no page errors.
 - Reconnect restored the current question and score; the phone was not falsely marked as answered.
+
+### M4 — Resilience & scale (300 players)
+
+**Prompt**
+> Add the resilience work: reconnect snapshots for every phase, kick/device blocking, pause on host disconnect, duplicate-session handling, boot cleanup for stale games, nickname rules, and a load-test script that joins 300 players and answers every question.
+
+**Outcome**
+- Server: serialised persistence queue, host-socket pause/resume with `question:time` re-sync, stale-game boot abort, nickname/device kick blocking, `loadtest/join-and-answer.js`.
+- Client: reconnect-safe screens, session-replaced/kicked fatal states, podium restore, case/time handling for frozen timers.
+- Tests: 6 more tests (70 total) including reveal/leaderboard/podium snapshots, boot cleanup and nickname rules.
+- Fixed the host-reload race where a stale REST snapshot could overwrite the live socket state; the socket `host:state` always wins.
+
+**Verified**
+- Headless host reload mid-question: paused → resumed, phone left the pause overlay, game continued.
+- Kicked player blocked on rejoin from the same device with a new nickname (403).
+- Phone reload at podium restored the final rank.
+- `npm run loadtest`: **300/300 joined · 1500/1500 answers acked · join p95 201.9 ms · socket p95 1045.8 ms · ack p95 1.7 ms · 0 errors** → PASS. Raw result in `docs/loadtest-300.json`.

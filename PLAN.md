@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0–M3 complete. M4 next.
+**Current status:** M0–M4 complete. M5 next.
 
 ---
 
@@ -115,20 +115,27 @@ duplicate nickname rejected, answer-locked state, host skip, reconnect mid-quest
 
 ---
 
-## M4 — Resilience & scale
+## M4 - Resilience & scale ✅
 
-- [ ] Player reconnect snapshot for every phase (question/reveal/leaderboard/podium)
-- [ ] Kick blocking by nickname/device; kicked socket disconnected
-- [ ] Pause on host disconnect + resume on reconnect (shift timers, 60 s message)
-- [ ] Replace old socket on duplicate player session (`session:replaced`)
-- [ ] Leaderboard rank deltas + framer-motion reorder
-- [ ] Podium animation + confetti + final rank personal event
-- [ ] Boot cleanup: abort stale LIVE games
-- [ ] Lobby/nickname profanity + suggestions
-- [ ] `loadtest/join-and-answer.js` + run at 300 players
-- [ ] Fix whatever the load test exposes (throttles, payload size, leaks)
+- [x] Player reconnect snapshot for every phase (question/reveal/leaderboard/podium)
+- [x] Kick blocking by nickname/device; kicked socket disconnected
+- [x] Pause on host disconnect + resume on reconnect (shift timers, 60 s message)
+- [x] Replace old socket on duplicate player session (`session:replaced`)
+- [x] Leaderboard rank deltas + framer-motion reorder
+- [x] Podium animation + confetti + final rank personal event
+- [x] Boot cleanup: abort stale LIVE games
+- [x] Lobby/nickname profanity + suggestions
+- [x] `loadtest/join-and-answer.js` + run at 300 players
+- [x] Fix whatever the load test exposes (throttles, payload size, leaks)
 
-**Done when:** refresh a phone mid-question and still answer with the same score; toggle network offline for a phone and rejoin; close the host tab and see “Waiting for host”, reopen and resume with the same remaining time; 300-player run reports join p95 < 2 s and ack p95 < 200 ms; no unhandled rejections in the server log.
+**Done when:** refresh a phone mid-question and still answer with the same score; toggle network offline for a phone and rejoin; close the host tab and see "Waiting for host", reopen and resume with the same remaining time; 300-player run reports join p95 < 2 s and ack p95 < 200 ms; no unhandled rejections in the server log. ✅
+
+**Verified:**
+- Host page reloaded mid-question → server paused, REST + socket restored the question, host resumed, the phone left the paused overlay, and play continued.
+- Kicked player was disconnected and the same device was blocked when rejoining with a new nickname (403 `KICKED`).
+- Phone reloaded at the podium and restored its final rank.
+- Load test: 300/300 joined; REST join p95 **201.9 ms**; socket connect p95 **1045.8 ms**; 1500/1500 answers acked; ack p95 **1.7 ms**; zero errors. See `docs/LOADTEST.md`.
+- 70 server tests pass, including snapshots at REVEAL/LEADERBOARD/PODIUM, boot cleanup and nickname rules.
 
 ---
 
