@@ -1,0 +1,215 @@
+# QuizBlitz — Build Plan
+
+> Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
+> Rule: do not start a milestone until the previous gate is green in a fresh browser session.
+
+**Current status:** M0 complete (planning). M1 next.
+
+---
+
+## Dependency graph
+
+```
+M0 Plan
+ └─► M1 Foundation (auth + DB fallback + shell)
+      └─► M2 Quiz domain (CRUD + builder + library)
+           └─► M3 Game core (engine + sockets + host/player screens)
+                ├─► M4 Resilience & scale (reconnect + pause + load test)
+                ├─► M5 AI + Reports + Admin
+                └─► M6 Bonuses (slider + team mode)   ← after M3, can run parallel with M4/M5
+                     └─► M7 Seed + polish + ship
+```
+
+M6 depends on the question-type abstraction from M2 and the engine from M3, but not on AI/reports. If time gets tight, ship M7 without M6 — P0/P1 marks come first.
+
+---
+
+## M0 — Plan & repo hygiene ✅
+
+- [x] Read the problem statement end-to-end
+- [x] Lock stack decisions (JS, Vite, Bearer JWT, Gemini + mock, slider + teams, full admin)
+- [x] Write `SPEC.md` (models, REST, sockets, engine, scoring, security, UI)
+- [x] Write `PLAN.md` (this file)
+- [x] Start `PROMPTS.md`
+- [ ] `git init`, `.gitignore`, first commit
+- [ ] Root `package.json` scripts (`install:all`, `dev`, `seed`, `test`)
+
+**Done when:** `SPEC.md` and `PLAN.md` are committed and the folder is a git repo.
+
+---
+
+## M1 — Foundation
+
+### Server
+
+- [ ] `server/package.json` (ESM, nodemon dev script): express, mongoose, socket.io, zod, bcryptjs, jsonwebtoken, cors, helmet, morgan, express-rate-limit, express-mongo-sanitize, multer, pdf-parse, dotenv, vitest, supertest
+- [ ] `config/env.js` with defaults + production guards; `config/db.js` with the 4-step fallback and auto-seed in memory mode
+- [ ] `utils/AppError`, `asyncHandler`, `error` middleware, `notFound`
+- [ ] Models: `user`, `quiz` (full question validation), `game`, `player`, `aijob`
+- [ ] `auth` service/controller/routes + `requireAuth`/`requireRole`
+- [ ] Zod validators for auth
+- [ ] `GET /health` with `dbMode`
+- [ ] Central error shape + 404 handler
+- [ ] Seed stub with the 3 users so login is testable immediately
+
+### Client
+
+- [ ] `client/package.json` (Vite React): react-router-dom, tailwind, @tanstack/react-query, react-hook-form, zod, sonner, lucide-react, framer-motion, recharts, qrcode.react, dnd-kit, canvas-confetti
+- [ ] Tailwind tokens from SPEC §15, base fonts, focus rings
+- [ ] `api/client.js` fetch wrapper (Bearer, 401 handling, error normalization)
+- [ ] `AuthContext` + token persistence + route guards
+- [ ] `AppShell`/`HostNav`, UI primitives (Button, Input, Card, Skeleton, EmptyState, ErrorState)
+- [ ] Pages: Landing, Login, Register, NotFound
+
+**Done when:** register → login → reload keeps session → `/host/quizzes` shows a protected empty state; wrong password shows an inline error; server boots with no Mongo installed and `/health` says `memory`.
+
+---
+
+## M2 — Quiz domain
+
+- [ ] Quiz service/controller/routes: list (pagination/search/sort), create, read, update, delete, duplicate
+- [ ] Ownership + admin checks in the service layer
+- [ ] Full Zod question validation (all 6 types) reused by AI later
+- [ ] `POST /uploads` with local-disk fallback + static serving + optional Cloudinary
+- [ ] Quiz list page: grid, cover, count, actions (edit/host/duplicate/delete), loading/empty/error
+- [ ] Builder: question list with dnd-kit reorder, question editor, option rows, type switcher, time/points settings, image upload, inline validation, debounced autosave, keyboard add-option
+- [ ] Delete/duplicate confirmation flows
+- [ ] `GET /library` + public preview + copy-to-library UI
+
+**Done when:** a host can build a 5-question quiz mixing MCQ/TRUE_FALSE/TYPE_ANSWER/POLL, drag to reorder, upload an image, reload, edit, duplicate, delete; invalid MCQ (0 or 2 correct) is blocked client and server side; another host gets 403 on PATCH.
+
+---
+
+## M3 — Game core (the heart)
+
+### Server
+
+- [ ] `scoring.service.js` pure functions + unit tests **first**
+- [ ] `game.engine.js` `LiveGame` (no socket imports): LOBBY/QUESTION/REVEAL/LEADERBOARD/PODIUM, injected emitter/clock/timers
+- [ ] Engine unit tests with fake timers: full 3-question game, early reveal, skip, idempotent answer, late answer
+- [ ] `registry.js` (pin→game, gameId→game, metrics)
+- [ ] `POST /games` with snapshot + PIN generation; `GET /games/:pin/info`; `POST /games/:pin/join` (token hash, nickname rules, deviceId)
+- [ ] Socket setup: handshake auth, rooms, host/player handlers, `ping:app`
+- [ ] Player payload builder that **strips answers**; assert in a test
+- [ ] Lobby throttling (500 ms), answer-count throttling (250 ms)
+- [ ] Reveal: distribution + personal results + bulkWrite persistence + stats
+- [ ] Host snapshot REST + `host:state`
+
+### Client
+
+- [ ] `useGameSocket` hook with reconnect + latest-socket-wins handling
+- [ ] Join page: PIN context, nickname validation, suggestions on conflict, deviceId
+- [ ] Player screen (`/play`): phase-aware; shape buttons (SVG), TYPE_ANSWER input, answered/paused/waiting states, RTT ping every 5 s, remaining-time bar
+- [ ] Host game page: lobby (PIN, QR, live names, kick/lock/start), question stage with timer ring + answered counter, reveal chart, leaderboard
+- [ ] Controls bar: start/next/skip/end, connection indicator, host-only correct-answer badge
+- [ ] Sound toggle + timer tick (Web Audio, off by default)
+
+**Done when:** open host on desktop + 3 phones/incognito windows, play a 5-question game start→podium; points match SPEC §9 exactly (895/700 examples); a DevTools socket frame shows no `isCorrect` before reveal; double-click only counts once; skip and next work; host refresh restores the screen.
+
+---
+
+## M4 — Resilience & scale
+
+- [ ] Player reconnect snapshot for every phase (question/reveal/leaderboard/podium)
+- [ ] Kick blocking by nickname/device; kicked socket disconnected
+- [ ] Pause on host disconnect + resume on reconnect (shift timers, 60 s message)
+- [ ] Replace old socket on duplicate player session (`session:replaced`)
+- [ ] Leaderboard rank deltas + framer-motion reorder
+- [ ] Podium animation + confetti + final rank personal event
+- [ ] Boot cleanup: abort stale LIVE games
+- [ ] Lobby/nickname profanity + suggestions
+- [ ] `loadtest/join-and-answer.js` + run at 300 players
+- [ ] Fix whatever the load test exposes (throttles, payload size, leaks)
+
+**Done when:** refresh a phone mid-question and still answer with the same score; toggle network offline for a phone and rejoin; close the host tab and see “Waiting for host”, reopen and resume with the same remaining time; 300-player run reports join p95 < 2 s and ack p95 < 200 ms; no unhandled rejections in the server log.
+
+---
+
+## M5 — AI, reports, admin
+
+### AI
+
+- [ ] `ai.service.js` provider interface: `gemini` + `mock`
+- [ ] `POST /ai/generate` multipart with PDF parse, 12k cap, Zod validation, one repair retry, `aijobs` record
+- [ ] `POST /ai/regenerate`
+- [ ] AI drawer + full review screen: edit/delete/regenerate, save via `POST /quizzes`, mock badge
+- [ ] Rate limit + clear errors (no key, bad PDF, provider failure)
+
+### Reports
+
+- [ ] `report.service.js` (summary, per-question accuracy, hardest 3, player table)
+- [ ] `GET /games/:id/report` + `.csv` with RFC-4180 escaping and ownership checks
+- [ ] Report list page + report page (summary cards, Recharts chart, hardest callouts, sortable table, CSV button)
+- [ ] Works for seeded finished games and live-finished ones; reads `quizSnapshot`
+
+### Admin
+
+- [ ] `GET /admin/metrics` from engine registry + DB
+- [ ] Users list + activate/deactivate + role change guards (no self-deactivate, keep one admin)
+- [ ] Public quiz moderation + delete
+- [ ] Admin page with polling, demo-mode badge for memory DB
+
+**Done when:** upload a text PDF → 10 validated drafts → edit one → save → host the quiz; the builder rejects an invalid AI question; a finished game's report matches the played scores and CSV opens in Excel; admin can deactivate a host and that host's next request is 401/403.
+
+---
+
+## M6 — Bonuses (slider + team mode)
+
+- [ ] Slider question type in builder, validation, scoring, player slider UI, reveal histogram
+- [ ] Team mode toggle at launch, preset 4 teams, round-robin assignment, team shown on phone/lobby
+- [ ] Team score = average; team leaderboard top 5; podium includes winning team
+- [ ] Report includes team column/summary
+- [ ] Both default OFF so the core demo path is unchanged
+
+**Done when:** a slider question scores by tolerance and speed; team mode shows the same individual winner plus a correct team average; toggling team mode off leaves everything identical to M3.
+
+---
+
+## M7 — Seed, polish, ship
+
+- [ ] Full seed: 2 hosts + admin, 6 quizzes (all types), 3 finished games with reports
+- [ ] `npm run seed -- --reset` idempotency test
+- [ ] README from the PS template: team table, setup, credentials, features, architecture, known limitations
+- [ ] `.env.example` complete with comments
+- [ ] `docs/SOCKETS.md` + `docs/API.md` + Postman collection
+- [ ] `PROMPTS.md` finalized (10–20 prompts with outcomes)
+- [ ] ESLint/Prettier clean; remove dead code/console noise
+- [ ] Responsive audit at 360/768/1280/1920; keyboard pass; reduced-motion pass
+- [ ] Loading/empty/error/success audit on every data screen
+- [ ] Final manual test matrix on 3 browsers + 2 phones
+- [ ] Demo script (timestamped) for the 3–5 min video
+- [ ] Load test results JSON + screenshot saved under `docs/`
+
+**Done when:** a fresh clone on a machine without Mongo follows the README, sees seeded demo data, and a full game + AI + report + admin + reconnect demo passes without touching a terminal.
+
+---
+
+## Risk register
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| `mongodb-memory-server` binary download fails (offline/slow) | Medium | Document; allow `MONGO_URI` local/Atlas; retry; pin version |
+| Node 24 vs package engine warnings | Low | Node ≥ 20 engines; avoid native modules (bcryptjs) |
+| Socket reconnect loops / duplicate tabs | Medium | Single socket per screen, `session:replaced`, snapshot-first design |
+| Gemini quota/JSON drift | Medium | Mock provider + Zod + repair retry + review screen |
+| `pdf-parse` debug entrypoint quirk | High | Import `pdf-parse/lib/pdf-parse.js` directly |
+| Timer drift/leaks across questions | Medium | One timer per phase, always clear on transition; engine tests with fake timers |
+| 300-player local run overwhelms the laptop | Medium | Throttles, memory-only answers, small payloads; run server alone during test |
+| Builder scope creep (autosave conflicts) | Medium | Debounced PATCH + server last-write-wins; no collaborative editing |
+| Reports mismatch after quiz edits | Low | `quizSnapshot` enforced everywhere |
+
+---
+
+## Time-boxing suggestion (team of 4)
+
+| Window | Work |
+|---|---|
+| First 2 h | M0 + M1 in parallel (server/client) |
+| Next 4 h | M2 |
+| Next 6 h | M3 (pair on engine + screens) |
+| Next 3 h | M4 |
+| Next 3 h | M5 |
+| Next 2 h | M6 |
+| Last 2 h | M7 + demo recording |
+
+Divide by ownership from the PS: realtime lead (M3/M4), backend (M2/M5 reports), AI (M5 AI), frontend (M3/M6 screens), everyone on M7.
