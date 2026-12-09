@@ -202,7 +202,7 @@ VITE_SOCKET_URL=http://localhost:5000
 5. `GET /api/v1/health` returns `{ db: 'mongo' | 'local' | 'memory', uptime }`; the admin UI shows a “Demo data (in-memory)” badge.
 6. Memory mode wipes on restart and re-runs the seed automatically, so the demo is always populated.
 
-> First `mongodb-memory-server` run downloads a MongoDB binary (~100 MB). Document this in the README; it needs a one-time internet connection.
+> First `mongodb-memory-server` run downloads a MongoDB binary (~600 MB). Document this in the README; it needs a one-time internet connection.
 
 ---
 

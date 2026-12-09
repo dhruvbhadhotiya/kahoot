@@ -1,8 +1,10 @@
-# QuizBlitz — PS 04 | Team <Team Name>
+# QuizBlitz - PS 04 | Team <Team Name>
 
-> **Live quiz arena** — hosts build a quiz, launch a room with a PIN + QR code, and players compete on their phones while the server owns the timer and the scoring.
+> Live quiz arena: hosts build a quiz, launch a room with a PIN + QR code, and players compete on
+> their phones while the server owns the timer and the scoring.
 
-Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoot branding or assets are used.
+Built for the End-Term Full Stack examination (PS 04, Kahoot Battle). No Kahoot branding or assets
+are used.
 
 ---
 
@@ -15,13 +17,14 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 | _fill in_ | | | AI / PDF |
 | _fill in_ | | | Frontend / UI |
 
-> Every member commits from their own account. See `PROMPTS.md` for the prompt log and `SPEC.md` for the technical contract.
+> Every member commits from their own account. The prompt log is in `PROMPTS.md`; the technical
+> contract is in `SPEC.md`.
 
 ## Live Links
 
 - Frontend (local): http://localhost:5173
 - Backend (local): http://localhost:5000
-- Deployment: **local-first** (Render/Vercel configs land after the feature milestones)
+- Deployment: local-first (Render/Vercel configs can be added on submission day)
 - Demo video: _pending_
 
 ## Tech Stack
@@ -29,7 +32,7 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 | Layer | Libraries |
 |---|---|
 | Client | React 18, Vite, React Router, Tailwind CSS, TanStack Query, React Hook Form + Zod, Framer Motion, Recharts, dnd-kit, qrcode.react, sonner, canvas-confetti, lucide-react |
-| Server | Node.js, Express 4, Socket.io 4, Mongoose 8, Zod, JWT, bcryptjs, helmet, express-rate-limit, express-mongo-sanitize, multer, pdf-parse |
+| Server | Node.js, Express 4, Socket.io 4, Mongoose 8, Zod, JWT, bcryptjs, helmet, express-rate-limit, express-mongo-sanitize, multer, pdf-parse, Cloudinary |
 | Database | MongoDB (Atlas or local) with an automatic in-memory fallback |
 | AI | Google Gemini (JSON mode) with a deterministic mock provider |
 
@@ -37,60 +40,62 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 
 | Area | Status |
 |---|---|
-| Foundation (auth, DB fallback, shell) | ✅ Done |
-| Quiz builder + library | ✅ Done |
-| Live game engine + sockets | ✅ Done |
-| Reconnect, pause, 300-player load test | ✅ Done |
-| AI generation, reports, admin | ✅ Done |
-| Slider questions + team mode | ✅ Done |
-| Seed data, docs, polish | ⏳ M7 |
+| Foundation (auth, DB fallback, shell) | Done |
+| Quiz builder + library | Done |
+| Live game engine + sockets | Done |
+| Reconnect, pause, 300-player load test | Done |
+| AI generation, reports, admin | Done |
+| Slider questions + team mode | Done |
+| Seed data, docs, polish | Done (video/deploy pending) |
 
 ## Features
 
-### Working now
+- [x] Host signup / login / logout with bcrypt + JWT; admin role guard
+- [x] Automatic database fallback: `MONGO_URI` -> localhost -> in-memory MongoDB + seed
+- [x] Central JSON error shape, Zod validation, rate limits, helmet, sanitisation, CORS
+- [x] Quiz builder: MCQ, MULTI, TRUE_FALSE, TYPE_ANSWER, POLL, SLIDER
+- [x] Drag-to-reorder, question images, time limits, points multipliers, autosave, inline errors
+- [x] AI generation from a topic or text PDF (12k cap), Zod validation + repair retry, review screen, regenerate
+- [x] Public library with search, subject chips, preview and copy
+- [x] Live game: unique 6-digit PIN, QR lobby, lock/kick, projector controls
+- [x] Server-authoritative phases and timers, early reveal, pause/resume, host controls
+- [x] Speed + streak scoring, double points, MULTI partial credit, typed answers, sliders, polls
+- [x] No answer leak before REVEAL (`isCorrect` stripped from every player payload)
+- [x] Separate projector and phone layouts, reveal chart, leaderboard, podium/confetti
+- [x] Player reconnect by token, host reload/resume, kicked device blocking, stale-game cleanup
+- [x] Reports: summary, per-question accuracy chart, hardest 3, player table, CSV (Excel BOM)
+- [x] Admin: live metrics, users, activate/deactivate, role guards, public-quiz moderation
+- [x] Team mode: round-robin teams, average score, team leaderboard and winning team
+- [x] 300-player load test: **300/300 joined, 1500/1500 answered, ack p95 1.7 ms**
+- [x] Seed: 3 users, 6 quizzes covering every type, 3 finished games with 35 players
 
-- [x] Host signup / login / logout with bcrypt + JWT
-- [x] Protected host routes and an admin role guard
-- [x] Automatic database fallback: `MONGO_URI` → localhost → in-memory MongoDB
-- [x] Auto-seeded demo accounts (memory mode)
-- [x] Central JSON error shape + Zod request validation + rate-limited auth
-- [x] Design system, responsive landing page, login/register with inline errors
-- [x] Quiz builder: MCQ, MULTI, TRUE_FALSE, TYPE_ANSWER, POLL (+ SLIDER bonus)
-- [x] Drag-to-reorder questions, images, time limits, points multipliers, autosave
-- [x] Public library with search, subject filters, preview and copy
-- [x] Image uploads (local storage) with MIME + size checks
-- [x] Live game: PIN + QR lobby, host controls, server timers, early reveal
-- [x] Speed/streak/double-point scoring, MULTI partial credit, typed answers, sliders, polls
-- [x] Separate projector and phone layouts, reveal chart, leaderboard, podium
-- [x] Player reconnect by token, pause/resume, duplicate-socket handling
-- [x] Kick + device blocking, first-socket-wins duplicate sessions, stale-game boot cleanup
-- [x] 300-player load test — ack p95 **1.7 ms**, join p95 **202 ms** (see `docs/LOADTEST.md`)
-- [x] AI generation from a topic or text PDF, validated drafts, human review and regenerate
-- [x] Reports: per-question accuracy, hardest questions, player table, CSV
-- [x] Admin: metrics, users, role/active guards and public-quiz moderation
-- [x] Slider questions and team mode (auto-balanced teams, average, team podium)
+### Pending for submission
 
-### Planned (P0/P1)
-
-- [ ] Deployment configs and final demo video (M7/submission)
+- [ ] Live deployment URLs and the 3-5 minute demo video
 
 ## Architecture
 
-```
-React SPA ──REST/JSON──► Express API ──► MongoDB
-    │                        │
-    └──── Socket.io ────────►│
-                             └── in-memory LiveGame registry (phase, timers, scores, answer sets)
+```text
+React SPA (Vite)
+   |  REST/JSON + Bearer JWT
+   v
+Express API (5000)  --->  MongoDB (durable record)
+   |
+   |  Socket.io rooms: game / game:host / player
+   v
+In-memory LiveGame registry
+   phase machine + server timers + scores + answer sets
 ```
 
 - The database is the durable record, **not** the live source of truth during a question.
-- Answers are acknowledged from memory and flushed to MongoDB once per question at REVEAL.
+- Answers are acknowledged from memory; MongoDB is written once per question at REVEAL.
 - The quiz is deep-copied into the game at launch (`quizSnapshot`), so reports never drift.
-- Full details: [`SPEC.md`](SPEC.md) · build plan: [`PLAN.md`](PLAN.md).
+- Details: [`SPEC.md`](SPEC.md) and [`PLAN.md`](PLAN.md).
 
 ## Local Setup
 
-**Prerequisites:** Node.js ≥ 20 and npm. MongoDB is optional — the app starts an in-memory database automatically.
+**Prerequisites:** Node.js >= 20 and npm. MongoDB is optional: the app starts an in-memory
+database automatically and seeds the demo data.
 
 ```bash
 # 1. install everything (root + server + client)
@@ -103,42 +108,50 @@ cp server/.env.example server/.env        # Windows: copy server\.env.example se
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. API: http://localhost:5000.
+Health: http://localhost:5000/api/v1/health (`db` shows the active database mode).
 
-- API: http://localhost:5000
-- Health: http://localhost:5000/api/v1/health (`db` tells you which database mode is active)
+**No MongoDB?** The server starts `mongodb-memory-server` and seeds 3 users, 6 quizzes and 3
+finished reports. Data resets on restart. The first run downloads a MongoDB binary (~600 MB).
 
-**No MongoDB?** The server logs a warning, starts `mongodb-memory-server`, and seeds the demo accounts. Data resets on restart. The first run downloads a MongoDB binary (~100 MB) and needs a one-time internet connection.
-
-**Use a real database?** Put an Atlas or local URI in `server/.env` as `MONGO_URI` and run:
+**Use a real database?** Put an Atlas/local URI in `server/.env` as `MONGO_URI`, then:
 
 ```bash
 npm run seed
-```
-
-**Reset demo data:**
-
-```bash
+# reset only the demo data
 npm --prefix server run seed -- --reset
 ```
 
+In memory mode the running server already seeds on every boot; the `seed` command is mainly for a
+real `MONGO_URI` (or for checking the seed in a separate process).
+
+**Gemini:** set `GEMINI_API_KEY` and `AI_PROVIDER=gemini` in `server/.env`; without a key the mock
+provider is used and the review screen shows a "Mock AI" badge.
+
+**Images:** local `server/uploads/` by default; set `CLOUDINARY_URL` to use Cloudinary instead.
+
 ### npm 12 note
 
-npm 12 blocks package install scripts by default. Both `package.json` files pin the scripts they need in `allowScripts` (`esbuild`, `mongodb-memory-server`). If you use an older npm, the field is ignored and everything still installs normally. If a build ever complains about `esbuild`, run:
+npm 12 blocks package install scripts by default. Both `package.json` files pin the scripts they
+need in `allowScripts` (`esbuild`, `mongodb-memory-server`). With older npm the field is ignored.
+If a build complains about `esbuild`:
 
 ```bash
 npm install-scripts approve esbuild
 ```
 
-## Test Credentials
+## Demo Data
 
-| Role | Email | Password |
+The seed creates:
+
+| User | Role | Password |
 |---|---|---|
-| Admin | `admin@demo.com` | `Admin@123` |
-| Host (Ms. Sharma) | `host1@demo.com` | `Host@123` |
-| Host (Mr. Rao) | `host2@demo.com` | `Host@123` |
+| `admin@demo.com` | Admin | `Admin@123` |
+| `host1@demo.com` | Host (Ms. Sharma) | `Host@123` |
+| `host2@demo.com` | Host (Mr. Rao) | `Host@123` |
 
-Players never need an account — they join with a PIN and a nickname.
+6 quizzes cover every question type; 3 finished games (12, 8 and 15 players) have reports ready
+on `/host/reports`.
 
 ## Scripts
 
@@ -146,25 +159,44 @@ Players never need an account — they join with a PIN and a nickname.
 |---|---|
 | `npm run install:all` | Install root, server and client dependencies |
 | `npm run dev` | Run API + Vite together |
-| `npm run seed` | Seed demo accounts (and later quizzes/games) |
+| `npm run seed` | Seed demo data |
 | `npm test` | Server unit + integration tests (Vitest) |
 | `npm run loadtest` | 300 simulated players, 5 questions, latency report |
 | `npm run build` | Production build of the client |
 
 ## API Documentation
 
-- Contract, endpoints, socket events and scoring formulas: [`SPEC.md`](SPEC.md)
-- Postman collection + socket event table: landing in M5 (`docs/`)
+- REST: [`docs/API.md`](docs/API.md)
+- Socket.io events: [`docs/SOCKETS.md`](docs/SOCKETS.md)
+- Postman: [`docs/QuizBlitz.postman_collection.json`](docs/QuizBlitz.postman_collection.json)
+- Scoring rules and data model: [`SPEC.md`](SPEC.md)
+
+## Testing
+
+```bash
+npm test        # 82 tests: scoring, engine, auth, quiz, game, reports, AI, admin, seed
+npm run loadtest
+```
+
+- Browser walkthroughs cover every flow with headless Chrome, including two phones, reconnect,
+  pause/resume, all six types, AI review, reports and admin.
+- Load test: 300/300 joined, REST join p95 201.9 ms, socket connect p95 1045.8 ms,
+  1500/1500 answers, ack p95 1.7 ms, zero errors. See [`docs/LOADTEST.md`](docs/LOADTEST.md).
+- Manual matrix: [`docs/TESTING.md`](docs/TESTING.md) · demo script: [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Known Limitations
 
-- JWT logout is stateless: the client discards the token.
-- In-memory database mode loses data on restart (it re-seeds automatically).
-- Live games are not recovered after a **server process** restart; client refresh/reconnect is supported.
+- JWT logout is stateless: the client drops the token.
+- In-memory DB mode loses data on restart (it re-seeds automatically).
+- Live games are not recovered after a **server process** restart; they are closed as `aborted`
+  with partial reports. Client refresh/reconnect is fully supported.
 - Single Node process; no Redis adapter / horizontal scaling.
 - Text-based PDFs only (no OCR).
-- Deployment is intentionally deferred until the feature milestones are complete.
+- Kick blocking uses token/nickname/device, not IP (classrooms share one NAT IP).
+- The real Gemini provider path is implemented but was tested through the mock provider in this
+  environment (no key configured).
+- Deployment is intentionally deferred; local setup is complete and reproducible.
 
 ---
 
-_End-Term Full Stack Examination · PS 04 · For examination use only._
+_End-Term Full Stack Examination - PS 04 - For examination use only._

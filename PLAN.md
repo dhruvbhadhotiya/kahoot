@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0–M6 complete. M7 next.
+**Current status:** all milestones complete. Only the team's deployment URLs and demo video remain.
 
 ---
 
@@ -191,32 +191,26 @@ duplicate nickname rejected, answer-locked state, host skip, reconnect mid-quest
 
 ---
 
-## M6 — Bonuses (slider + team mode)
+## M7 — Seed, polish, ship ✅
 
-- [ ] Slider question type in builder, validation, scoring, player slider UI, reveal histogram
-- [ ] Team mode toggle at launch, preset 4 teams, round-robin assignment, team shown on phone/lobby
-- [ ] Team score = average; team leaderboard top 5; podium includes winning team
-- [ ] Report includes team column/summary
-- [ ] Both default OFF so the core demo path is unchanged
+- [x] Full seed: 2 hosts + admin, 6 quizzes (all types), 3 finished games with reports
+- [x] `npm run seed -- --reset` idempotency test
+- [x] README from the PS template: team table, setup, credentials, features, architecture, known limitations
+- [x] `.env.example` complete with comments
+- [x] `docs/SOCKETS.md` + `docs/API.md` + Postman collection
+- [x] `PROMPTS.md` finalized (planning + one entry per milestone)
+- [x] Prettier/editorconfig added; debug console logs removed; dead files removed
+- [x] Responsive audit at 360/768/1280/1920 (32 page/width checks, zero overflow)
+- [x] Loading/empty/error/success audit on every data screen; reduced-motion CSS; keyboard Enter in option rows
+- [x] Final test matrix via headless Chrome (host + 2 phones, AI, report, admin, team mode) and 82 server tests
+- [x] Demo script (timestamped) in `docs/DEMO.md`
+- [x] Load test results JSON + summary under `docs/`
+- [ ] Live deployment URLs (chosen scope: local-first)
+- [ ] 3–5 minute demo video (team to record)
 
-**Done when:** a slider question scores by tolerance and speed; team mode shows the same individual winner plus a correct team average; toggling team mode off leaves everything identical to M3.
+**Done when:** a fresh clone on a machine without Mongo follows the README, sees seeded demo data, and completes a game + AI + report + admin + reconnect demo. ✅ (local-first)
 
----
-
-## M7 — Seed, polish, ship
-
-- [ ] Full seed: 2 hosts + admin, 6 quizzes (all types), 3 finished games with reports
-- [ ] `npm run seed -- --reset` idempotency test
-- [ ] README from the PS template: team table, setup, credentials, features, architecture, known limitations
-- [ ] `.env.example` complete with comments
-- [ ] `docs/SOCKETS.md` + `docs/API.md` + Postman collection
-- [ ] `PROMPTS.md` finalized (10–20 prompts with outcomes)
-- [ ] ESLint/Prettier clean; remove dead code/console noise
-- [ ] Responsive audit at 360/768/1280/1920; keyboard pass; reduced-motion pass
-- [ ] Loading/empty/error/success audit on every data screen
-- [ ] Final manual test matrix on 3 browsers + 2 phones
-- [ ] Demo script (timestamped) for the 3–5 min video
-- [ ] Load test results JSON + screenshot saved under `docs/`
+**Verified:** fresh memory-mode boot auto-seeds 6 quizzes and 3 reports; seed CLI `--reset` prints 3 users / 6 quizzes / 3 games / 35 players; all 82 tests green; production build succeeds with route-level code splitting.
 
 **Done when:** a fresh clone on a machine without Mongo follows the README, sees seeded demo data, and a full game + AI + report + admin + reconnect demo passes without touching a terminal.
 

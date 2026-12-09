@@ -123,7 +123,7 @@ export default function QuestionList({
   };
 
   return (
-    <section className="card p-3" aria-label="Questions">
+    <section className="card min-w-0 p-3" aria-label="Questions">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
         <h2 className="font-display text-sm font-extrabold text-ink">
           Questions <span className="font-sans text-xs font-semibold text-muted">({questions.length})</span>

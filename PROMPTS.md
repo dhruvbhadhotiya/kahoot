@@ -49,16 +49,6 @@ Slider questions + team mode selected; assignment mode and Redis adapter out of 
 
 ## Build log
 
-<!-- Append one entry per feature. Example format:
-
-### M1 — Auth foundation
-**Prompt**
-> Implement POST /api/v1/auth/register and /login ... [stack + files attached]
-
-**Outcome**
-Files created: ... Decisions: ... Bugs found: ...
--->
-
 ### M1 — Foundation (auth + DB fallback + shell)
 
 **Prompt**
@@ -150,3 +140,19 @@ Files created: ... Decisions: ... Bugs found: ...
 
 **Verified**
 - Team E2E: two phones auto-assigned Red/Blue, Q1/Q2 played, winning team on podium, “Team averages” in the report; no page errors.
+
+### M7 — Seed, docs, polish
+
+**Prompt**
+> Finish the submission: full demo seed (3 users, 6 quizzes, 3 finished games), README, API/socket/Postman docs, a 3–5 minute demo script, responsive audit, and final test pass.
+
+**Outcome**
+- Seed: 6 quizzes covering all types, 3 finished games (12/8/15 players) with real answers/stats/scores, idempotent re-run and `--reset`; auto-seeds in memory mode.
+- Docs: README, `docs/API.md`, `docs/SOCKETS.md`, `docs/DEMO.md`, `docs/TESTING.md`, `docs/LOADTEST.md`, Postman collection.
+- Polish: route-level lazy loading (main bundle 1.17 MB -> 398 KB), builder grid fix, Prettier/editorconfig, Cloudinary fallback, final screenshots.
+- Responsive audit: 32 page/width checks at 360/768/1280/1920, zero overflow; no page errors.
+
+**Verified**
+- Fresh boot auto-seeds 6 quizzes / 3 reports; host1 report list shows all three finished games.
+- Seed CLI `--reset`: 3 users, 6 quizzes, 3 games, 35 players; second run is a no-op.
+- 82 tests pass; production build passes.

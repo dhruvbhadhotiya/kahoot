@@ -13,7 +13,7 @@ const bootstrap = async () => {
   await cleanupStaleGames();
 
   if (mode === 'memory') {
-    logger.info('Seeding demo accounts for the in-memory database...');
+    logger.info('Seeding demo data for the in-memory database...');
     await seed({ quiet: true });
   }
 

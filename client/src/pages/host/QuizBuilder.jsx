@@ -40,7 +40,7 @@ function BuilderSkeleton() {
   return (
     <div className="space-y-5">
       <Skeleton className="h-10 w-2/3 max-w-md" />
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
         <Skeleton className="h-80" />
         <Skeleton className="h-[520px]" />
         <Skeleton className="h-96 lg:col-span-2 xl:col-span-1" />
@@ -373,7 +373,7 @@ export default function QuizBuilder() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
         <QuestionList
           questions={draft.questions}
           activeKey={activeKey}

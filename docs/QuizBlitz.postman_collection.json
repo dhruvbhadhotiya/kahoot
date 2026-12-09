@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "QuizBlitz API",
+    "description": "PS 04 live quiz arena. Run the server, then set baseUrl. Register/login first; copy token into the collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "quizId", "value": "" },
+    { "key": "gameId", "value": "" },
+    { "key": "pin", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health" }
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register host",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Test Host\",\"email\":\"newhost@example.com\",\"password\":\"Passw0rd!\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) pm.collectionVariables.set('token', body.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"host1@demo.com\",\"password\":\"Host@123\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login" }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quizzes",
+      "item": [
+        {
+          "name": "List my quizzes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/quizzes?page=1&limit=20&search=" }
+          }
+        },
+        {
+          "name": "Create quiz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) pm.collectionVariables.set('quizId', body.data.quiz.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman quiz\",\"subject\":\"Testing\",\"visibility\":\"PRIVATE\",\"questions\":[{\"type\":\"MCQ\",\"text\":\"Pick the correct option.\",\"options\":[{\"id\":\"a\",\"text\":\"Correct\",\"isCorrect\":true},{\"id\":\"b\",\"text\":\"Wrong\",\"isCorrect\":false}],\"timeLimitSec\":20,\"pointsMultiplier\":1}]}"
+            },
+            "url": { "raw": "{{baseUrl}}/quizzes" }
+          }
+        },
+        {
+          "name": "Get quiz",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/quizzes/{{quizId}}" }
+          }
+        },
+        {
+          "name": "Duplicate quiz",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/quizzes/{{quizId}}/duplicate" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Generate from topic",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "topic", "value": "Operating systems — deadlocks" },
+                { "key": "count", "value": "3" },
+                { "key": "types", "value": "[\"MCQ\",\"TRUE_FALSE\"]" },
+                { "key": "difficulty", "value": "MEDIUM" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/ai/generate" }
+          }
+        },
+        {
+          "name": "Generate from PDF",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "count", "value": "5" },
+                { "key": "types", "value": "[\"MCQ\"]" },
+                { "key": "difficulty", "value": "MEDIUM" },
+                { "key": "pdf", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/ai/generate" }
+          }
+        },
+        {
+          "name": "Regenerate one",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\":{\"type\":\"MCQ\",\"text\":\"Old question\"},\"type\":\"MCQ\",\"difficulty\":\"MEDIUM\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/ai/regenerate" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Games",
+      "item": [
+        {
+          "name": "Create game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success) {",
+                  "  pm.collectionVariables.set('gameId', body.data.gameId);",
+                  "  pm.collectionVariables.set('pin', body.data.pin);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quizId\":\"{{quizId}}\",\"teamMode\":false}"
+            },
+            "url": { "raw": "{{baseUrl}}/games" }
+          }
+        },
+        {
+          "name": "Game info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/games/{{pin}}/info" }
+          }
+        },
+        {
+          "name": "Join as player",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"PostmanPlayer\",\"deviceId\":\"postman-device\"}"
+            },
+            "url": { "raw": "{{baseUrl}}/games/{{pin}}/join" }
+          }
+        },
+        {
+          "name": "Host snapshot",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/games/{{pin}}/host" }
+          }
+        },
+        {
+          "name": "Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/games/{{gameId}}/report" }
+          }
+        },
+        {
+          "name": "Report CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/games/{{gameId}}/report.csv" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Library",
+      "item": [
+        {
+          "name": "Search public quizzes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/library?search=&page=1&limit=12" }
+          }
+        },
+        {
+          "name": "Subjects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/library/subjects" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Metrics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/metrics" }
+          }
+        },
+        {
+          "name": "Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/users?page=1&limit=20" }
+          }
+        },
+        {
+          "name": "Public quizzes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/admin/quizzes?visibility=PUBLIC&limit=20" }
+          }
+        }
+      ]
+    }
+  ]
+}
