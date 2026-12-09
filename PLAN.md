@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0 complete (planning). M1 next.
+**Current status:** M0 and M1 complete. M2 next.
 
 ---
 
@@ -31,37 +31,39 @@ M6 depends on the question-type abstraction from M2 and the engine from M3, but 
 - [x] Write `SPEC.md` (models, REST, sockets, engine, scoring, security, UI)
 - [x] Write `PLAN.md` (this file)
 - [x] Start `PROMPTS.md`
-- [ ] `git init`, `.gitignore`, first commit
-- [ ] Root `package.json` scripts (`install:all`, `dev`, `seed`, `test`)
+- [x] `git init`, `.gitignore`, first commit
+- [x] Root `package.json` scripts (`install:all`, `dev`, `seed`, `test`)
 
-**Done when:** `SPEC.md` and `PLAN.md` are committed and the folder is a git repo.
+**Done when:** `SPEC.md` and `PLAN.md` are committed and the folder is a git repo. ✅
 
 ---
 
-## M1 — Foundation
+## M1 — Foundation ✅
 
 ### Server
 
-- [ ] `server/package.json` (ESM, nodemon dev script): express, mongoose, socket.io, zod, bcryptjs, jsonwebtoken, cors, helmet, morgan, express-rate-limit, express-mongo-sanitize, multer, pdf-parse, dotenv, vitest, supertest
-- [ ] `config/env.js` with defaults + production guards; `config/db.js` with the 4-step fallback and auto-seed in memory mode
-- [ ] `utils/AppError`, `asyncHandler`, `error` middleware, `notFound`
-- [ ] Models: `user`, `quiz` (full question validation), `game`, `player`, `aijob`
-- [ ] `auth` service/controller/routes + `requireAuth`/`requireRole`
-- [ ] Zod validators for auth
-- [ ] `GET /health` with `dbMode`
-- [ ] Central error shape + 404 handler
-- [ ] Seed stub with the 3 users so login is testable immediately
+- [x] `server/package.json` (ESM, nodemon dev script): express, mongoose, socket.io, zod, bcryptjs, jsonwebtoken, cors, helmet, morgan, express-rate-limit, express-mongo-sanitize, multer, pdf-parse, dotenv, vitest, supertest
+- [x] `config/env.js` with defaults + production guards; `config/db.js` with the 4-step fallback and auto-seed in memory mode
+- [x] `utils/AppError`, `asyncHandler`, `error` middleware, `notFound`
+- [x] Models: `user`, `quiz` (full question validation), `game`, `player`, `aijob`
+- [x] `auth` service/controller/routes + `requireAuth`/`requireRole`
+- [x] Zod validators for auth
+- [x] `GET /health` with `dbMode`
+- [x] Central error shape + 404 handler
+- [x] Seed stub with the 3 users so login is testable immediately
 
 ### Client
 
-- [ ] `client/package.json` (Vite React): react-router-dom, tailwind, @tanstack/react-query, react-hook-form, zod, sonner, lucide-react, framer-motion, recharts, qrcode.react, dnd-kit, canvas-confetti
-- [ ] Tailwind tokens from SPEC §15, base fonts, focus rings
-- [ ] `api/client.js` fetch wrapper (Bearer, 401 handling, error normalization)
-- [ ] `AuthContext` + token persistence + route guards
-- [ ] `AppShell`/`HostNav`, UI primitives (Button, Input, Card, Skeleton, EmptyState, ErrorState)
-- [ ] Pages: Landing, Login, Register, NotFound
+- [x] `client/package.json` (Vite React): react-router-dom, tailwind, @tanstack/react-query, react-hook-form, zod, sonner, lucide-react, framer-motion, recharts, qrcode.react, dnd-kit, canvas-confetti
+- [x] Tailwind tokens from SPEC §15, base fonts, focus rings
+- [x] `api/client.js` fetch wrapper (Bearer, 401 handling, error normalization)
+- [x] `AuthContext` + token persistence + route guards
+- [x] `AppShell`/`HostNav`, UI primitives (Button, Input, Card, Skeleton, EmptyState, ErrorState)
+- [x] Pages: Landing, Login, Register, NotFound
 
-**Done when:** register → login → reload keeps session → `/host/quizzes` shows a protected empty state; wrong password shows an inline error; server boots with no Mongo installed and `/health` says `memory`.
+**Done when:** register → login → reload keeps session → `/host/quizzes` shows a protected empty state; wrong password shows an inline error; server boots with no Mongo installed and `/health` says `memory`. ✅
+
+**Verified:** register/login/me/duplicate/wrong-password/seed-admin via HTTP; 11 auth integration tests pass (`npm test`); client production build passes; Vite proxy reaches the API.
 
 ---
 

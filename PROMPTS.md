@@ -59,4 +59,18 @@ Slider questions + team mode selected; assignment mode and Redis adapter out of 
 Files created: ... Decisions: ... Bugs found: ...
 -->
 
-_No build prompts logged yet._
+### M1 — Foundation (auth + DB fallback + shell)
+
+**Prompt**
+> Implement the M1 foundation exactly as specified in `SPEC.md`: Express app with the 4-step DB fallback (env URI → localhost → `mongodb-memory-server` + auto-seed), Mongoose models for user/quiz/game/player/aijob, JWT auth with Zod validation, central error shape and health endpoint. Client: React + Vite + Tailwind tokens, API wrapper, auth context, protected routes, and Landing/Login/Register/NotFound.
+
+**Outcome**
+- Server: `config/{env,db,constants}`, full models (question validation enforced twice), auth service/controller/routes, `requireAuth`/`requireRole`, rate limiting, helmet/CORS, error middleware, seed stub with 3 demo accounts.
+- Client: design tokens + fonts, `api/client.js`, `AuthContext`, `RequireAuth`/`GuestOnly`, app shell/nav, UI primitives, landing page with PIN + projector mock, login/register forms with inline errors and demo-account fill, 404.
+- Tests: 11 auth integration tests (`server/tests/auth.test.js`) covering hashing, no hash leak, role injection rejection, duplicate email, disabled accounts and token errors.
+- Gotcha found: npm 12 blocks install scripts (`esbuild`, `mongodb-memory-server`) unless approved; `allowScripts` is now pinned in both `package.json` files so a fresh `npm install` works.
+
+**Verified**
+- `GET /api/v1/health` → `{ db: "memory" }` with no MongoDB installed.
+- Register → login → `/auth/me` returns the user; wrong password 401; duplicate email 409; seeded admin logs in.
+- `npm test` → 11/11 passing. `npm run build` (client) succeeds. Vite proxy `/api` reaches the server.

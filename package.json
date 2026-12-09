@@ -1,0 +1,17 @@
+{
+  "name": "quizblitz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QuizBlitz — live quiz arena (PS 04)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c magenta,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
