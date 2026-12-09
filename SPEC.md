@@ -16,7 +16,7 @@
 | Database | **MongoDB via Mongoose 8**, with automatic **in-memory fallback** | Zero-setup demo; Atlas/local when available |
 | Auth | **JWT Bearer access token**, 7-day expiry, stored in `localStorage` | Simple, consistent, matches PS API table |
 | Passwords | `bcryptjs`, 10 rounds | No native build step on Windows |
-| AI | **OpenAI-compatible Gemini** (`AI_BASE_URL` + `AI_API_KEY`), model configurable; deterministic **mock provider** fallback | Demos without a key |
+| AI | **OpenAI-compatible provider** (OpenRouter / Gemini) via `AI_BASE_URL` + `AI_API_KEY`, model configurable; deterministic **mock provider** fallback | Provider-independent, demo-safe |
 | Admin | Full P1 panel (users, moderation, metrics) | Chosen scope |
 | P2 bonuses | **Slider questions** + **Team mode** | Chosen scope |
 | Deployment | Local-first now, configs later | Chosen scope |

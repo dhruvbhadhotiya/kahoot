@@ -251,6 +251,8 @@ const parseJsonResponse = (text) => {
   return { questions: parsed.questions };
 };
 
+const isOpenRouter = () => env.aiBaseUrl.includes('openrouter.ai');
+
 const callOpenAiCompatible = async ({ prompt }) => {
   const base = env.aiBaseUrl.replace(/\/+$/, '');
   const endpoint = base.endsWith('/chat/completions')
@@ -264,6 +266,12 @@ const callOpenAiCompatible = async ({ prompt }) => {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${env.aiApiKey}`,
+        ...(isOpenRouter()
+          ? {
+              'HTTP-Referer': env.clientUrls[0] || 'http://localhost:5173',
+              'X-Title': 'QuizBlitz',
+            }
+          : {}),
       },
       body: JSON.stringify({
         model: env.aiModel,
@@ -279,7 +287,7 @@ const callOpenAiCompatible = async ({ prompt }) => {
         response_format: { type: 'json_object' },
         max_tokens: 8192,
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(120_000),
     });
   } catch (error) {
     throw new AppError(
@@ -495,8 +503,9 @@ const callMock = ({ topic, count, types, difficulty }) => ({
 });
 
 const chooseProvider = () => {
-  if (env.aiProvider !== 'mock' && env.aiApiKey) return 'gemini';
-  return 'mock';
+  if (env.aiProvider === 'mock' || !env.aiApiKey) return 'mock';
+  if (isOpenRouter()) return 'openrouter';
+  return 'gemini';
 };
 
 const callProvider = async (args) => {

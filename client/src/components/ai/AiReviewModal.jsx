@@ -6,6 +6,13 @@ import Modal from '../ui/Modal.jsx';
 import Button from '../ui/Button.jsx';
 import { cn } from '../../lib/cn.js';
 
+const PROVIDER_LABELS = {
+  mock: 'Mock AI',
+  openrouter: 'OpenRouter',
+  gemini: 'Gemini',
+  openai: 'OpenAI',
+};
+
 const correctOptionText = (question) =>
   (question.options || [])
     .filter((option) => option.isCorrect)
@@ -83,7 +90,7 @@ export default function AiReviewModal({ open, data, onClose, onAccept }) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand">
-            {data?.provider === 'mock' ? 'Mock AI' : 'Gemini'}
+            {PROVIDER_LABELS[data?.provider] || 'AI'}
           </span>
           <p className="text-xs text-muted">
             Drafts are validated but not saved. Nothing reaches the server until you add them and

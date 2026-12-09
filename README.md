@@ -49,7 +49,7 @@ troubleshooting and real-database setup.
 | Client | React 18, Vite, React Router, Tailwind CSS, TanStack Query, React Hook Form + Zod, Framer Motion, Recharts, dnd-kit, qrcode.react, sonner, canvas-confetti, lucide-react |
 | Server | Node.js, Express 4, Socket.io 4, Mongoose 8, Zod, JWT, bcryptjs, helmet, express-rate-limit, express-mongo-sanitize, multer, pdf-parse, Cloudinary |
 | Database | MongoDB (Atlas or local) with an automatic in-memory fallback |
-| AI | Google Gemini (JSON mode) with a deterministic mock provider |
+| AI | Any OpenAI-compatible provider (OpenRouter / Gemini) with a deterministic mock provider |
 
 ## Build Status
 
