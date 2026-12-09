@@ -99,6 +99,7 @@ database automatically and seeds the demo data.
 
 ```bash
 # 1. install everything (root + server + client)
+#    A plain `npm install` also works: the root postinstall installs both workspaces.
 npm run install:all
 
 # 2. optional: configure secrets (the app runs without this)
