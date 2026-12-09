@@ -9,6 +9,7 @@ import { cn } from '../../lib/cn.js';
 const PROVIDER_LABELS = {
   mock: 'Mock AI',
   openrouter: 'OpenRouter',
+  tokenrouter: 'TokenRouter',
   gemini: 'Gemini',
   openai: 'OpenAI',
 };

@@ -252,6 +252,7 @@ const parseJsonResponse = (text) => {
 };
 
 const isOpenRouter = () => env.aiBaseUrl.includes('openrouter.ai');
+const isTokenRouter = () => env.aiBaseUrl.includes('tokenrouter.com');
 
 const callOpenAiCompatible = async ({ prompt }) => {
   const base = env.aiBaseUrl.replace(/\/+$/, '');
@@ -505,8 +506,12 @@ const callMock = ({ topic, count, types, difficulty }) => ({
 const chooseProvider = () => {
   if (env.aiProvider === 'mock' || !env.aiApiKey) return 'mock';
   if (isOpenRouter()) return 'openrouter';
+  if (isTokenRouter()) return 'tokenrouter';
   return 'gemini';
 };
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const TEMPORARY_PROVIDER_ERROR = /returned (429|500|502|503|504)/;
 
 const callProvider = async (args) => {
   const provider = chooseProvider();
@@ -515,8 +520,22 @@ const callProvider = async (args) => {
   }
 
   const prompt = buildPrompt(args);
-  const result = await callGemini({ prompt });
-  return { ...result, provider };
+  let lastError;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const result = await callGemini({ prompt });
+      return { ...result, provider };
+    } catch (error) {
+      lastError = error;
+      if (!TEMPORARY_PROVIDER_ERROR.test(error.message) || attempt === 2) {
+        throw error;
+      }
+      await sleep(700 * (attempt + 1));
+    }
+  }
+
+  throw lastError;
 };
 
 export const generateQuestions = async ({
