@@ -47,6 +47,11 @@ export const assertQuestionValid = (question = {}) => {
       problems.push('Every option needs an id.');
     }
 
+    const optionIds = options.map((option) => String(option.id ?? '').trim());
+    if (new Set(optionIds).size !== optionIds.length) {
+      problems.push('Option ids must be unique.');
+    }
+
     const optionTexts = options.map((option) => String(option.text ?? '').trim().toLowerCase());
     if (new Set(optionTexts).size !== optionTexts.length) {
       problems.push('Options must be unique.');

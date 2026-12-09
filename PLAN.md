@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0 and M1 complete. M2 next.
+**Current status:** M0, M1 and M2 complete. M3 next.
 
 ---
 
@@ -67,18 +67,20 @@ M6 depends on the question-type abstraction from M2 and the engine from M3, but 
 
 ---
 
-## M2 — Quiz domain
+## M2 — Quiz domain ✅
 
-- [ ] Quiz service/controller/routes: list (pagination/search/sort), create, read, update, delete, duplicate
-- [ ] Ownership + admin checks in the service layer
-- [ ] Full Zod question validation (all 6 types) reused by AI later
-- [ ] `POST /uploads` with local-disk fallback + static serving + optional Cloudinary
-- [ ] Quiz list page: grid, cover, count, actions (edit/host/duplicate/delete), loading/empty/error
-- [ ] Builder: question list with dnd-kit reorder, question editor, option rows, type switcher, time/points settings, image upload, inline validation, debounced autosave, keyboard add-option
-- [ ] Delete/duplicate confirmation flows
-- [ ] `GET /library` + public preview + copy-to-library UI
+- [x] Quiz service/controller/routes: list (pagination/search/sort), create, read, update, delete, duplicate
+- [x] Ownership + admin checks in the service layer
+- [x] Full Zod question validation (all 6 types) reused by AI later
+- [x] `POST /uploads` with local-disk fallback + static serving + optional Cloudinary
+- [x] Quiz list page: grid, cover, count, actions (edit/host/duplicate/delete), loading/empty/error
+- [x] Builder: question list with dnd-kit reorder, question editor, option rows, type switcher, time/points settings, image upload, inline validation, debounced autosave, keyboard add-option
+- [x] Delete/duplicate confirmation flows
+- [x] `GET /library` + public preview + copy-to-library UI
 
-**Done when:** a host can build a 5-question quiz mixing MCQ/TRUE_FALSE/TYPE_ANSWER/POLL, drag to reorder, upload an image, reload, edit, duplicate, delete; invalid MCQ (0 or 2 correct) is blocked client and server side; another host gets 403 on PATCH.
+**Done when:** a host can build a 5-question quiz mixing MCQ/TRUE_FALSE/TYPE_ANSWER/POLL, drag to reorder, upload an image, reload, edit, duplicate, delete; invalid MCQ (0 or 2 correct) is blocked client and server side; another host gets 403 on PATCH. ✅
+
+**Verified:** headless Chrome walked landing → login → quiz grid → builder (autosave, add/delete question) → library preview with zero console errors; no 390px overflow. 21 server tests pass (auth + quiz domain + uploads). A 6-type quiz (including MULTI, POLL, SLIDER) was created, duplicated, searched and filtered by subject. One bug found and fixed: Mongoose's global `sanitizeFilter` was rewriting `$in` in the active-game check — removed in favour of `express-mongo-sanitize`.
 
 ---
 

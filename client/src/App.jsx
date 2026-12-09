@@ -9,6 +9,7 @@ import Register from './pages/Register.jsx';
 import Join from './pages/Join.jsx';
 import NotFound from './pages/NotFound.jsx';
 import QuizList from './pages/host/QuizList.jsx';
+import QuizBuilder from './pages/host/QuizBuilder.jsx';
 import ReportList from './pages/host/ReportList.jsx';
 import Library from './pages/host/Library.jsx';
 import Admin from './pages/admin/Admin.jsx';
@@ -34,6 +35,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route path="/host/quizzes" element={<QuizList />} />
+            <Route path="/host/quizzes/:id/edit" element={<QuizBuilder />} />
             <Route path="/host/reports" element={<ReportList />} />
             <Route path="/library" element={<Library />} />
           </Route>

@@ -35,7 +35,9 @@ const startMemoryDb = async () => {
  */
 export const connectDB = async () => {
   mongoose.set('strictQuery', true);
-  mongoose.set('sanitizeFilter', true);
+  // Note: mongoose's global sanitizeFilter is intentionally NOT enabled — it
+  // rewrites legitimate operators like $in. Request input is sanitised by
+  // express-mongo-sanitize, and all filters are built from validated values.
 
   if (env.useMemoryDb) {
     await startMemoryDb();

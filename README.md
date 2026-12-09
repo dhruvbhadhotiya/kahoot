@@ -38,7 +38,7 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 | Area | Status |
 |---|---|
 | Foundation (auth, DB fallback, shell) | ✅ Done |
-| Quiz builder + library | ⏳ M2 |
+| Quiz builder + library | ✅ Done |
 | Live game engine + sockets | ⏳ M3 |
 | Reconnect, pause, 300-player load test | ⏳ M4 |
 | AI generation, reports, admin | ⏳ M5 |
@@ -55,11 +55,13 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 - [x] Auto-seeded demo accounts (memory mode)
 - [x] Central JSON error shape + Zod request validation + rate-limited auth
 - [x] Design system, responsive landing page, login/register with inline errors
+- [x] Quiz builder: MCQ, MULTI, TRUE_FALSE, TYPE_ANSWER, POLL (+ SLIDER bonus)
+- [x] Drag-to-reorder questions, images, time limits, points multipliers, autosave
+- [x] Public library with search, subject filters, preview and copy
+- [x] Image uploads (local storage) with MIME + size checks
 
 ### Planned (P0/P1)
 
-- [ ] Quiz builder: MCQ, MULTI, TRUE_FALSE, TYPE_ANSWER, POLL (+ SLIDER bonus)
-- [ ] Drag-to-reorder questions, images, time limits, points multipliers
 - [ ] AI generation from a topic or text PDF, with human review before saving
 - [ ] Launch game: unique 6-digit PIN, QR code, live lobby, lock/kick
 - [ ] Server-authoritative phases and timers (LOBBY → QUESTION → REVEAL → LEADERBOARD → PODIUM)

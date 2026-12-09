@@ -74,3 +74,19 @@ Files created: ... Decisions: ... Bugs found: ...
 - `GET /api/v1/health` → `{ db: "memory" }` with no MongoDB installed.
 - Register → login → `/auth/me` returns the user; wrong password 401; duplicate email 409; seeded admin logs in.
 - `npm test` → 11/11 passing. `npm run build` (client) succeeds. Vite proxy `/api` reaches the server.
+
+### M2 — Quiz domain (builder + library)
+
+**Prompt**
+> Implement the quiz domain: CRUD with ownership checks, full Zod validation for all six question types, image uploads to local disk, a drag-to-reorder builder with autosave and inline validation, the quiz grid, and the public library with preview/copy.
+
+**Outcome**
+- Server: quiz validator/service/controller/routes, duplicate/copy (own or PUBLIC), search/pagination/sort, delete blocked when a game is active, subject facet endpoint, image upload with MIME/size checks.
+- Client: real quiz grid with search + pagination, create modal, three-column builder (sortable list, full question editor for all types, settings panel), debounced autosave with "Saved/Fix fields" status, best-effort save on route change, public library with subject chips + preview modal + one-click copy.
+- Tests: 10 more integration tests (21 total) covering all question types, invalid questions, ownership, admin role, active-game delete guard, library privacy and uploads.
+- Bug found: Mongoose `sanitizeFilter` was wrapping the legitimate `$in` status filter and causing a 404 on delete. Removed it; `express-mongo-sanitize` remains the input boundary.
+
+**Verified**
+- Headless Chrome (Puppeteer, temp tooling): landing → login → grid → builder → add/delete question → autosave → library → preview, with zero page/console errors.
+- Mobile 390px: no horizontal overflow on landing or quiz grid.
+- `npm test` → 21/21. `npm run build` → success.

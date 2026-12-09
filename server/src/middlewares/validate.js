@@ -19,9 +19,12 @@ export const validate = (schema, source = 'body') => (req, _res, next) => {
     );
   }
 
-  if (source === 'query') {
-    Object.assign(req.query, result.data);
-  } else {
+  // express-mongo-sanitize rebuilds req.query on access, so parsed query data
+  // is stored separately and read via req.validated.query in controllers.
+  req.validated = req.validated || {};
+  req.validated[source] = result.data;
+
+  if (source !== 'query') {
     req[source] = result.data;
   }
   return next();

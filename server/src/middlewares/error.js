@@ -40,6 +40,9 @@ export const errorHandler = (err, req, res, next) => {
     status = 404;
     code = 'NOT_FOUND';
     message = 'That resource does not exist.';
+    logger.warn(
+      `CastError on "${err.path}" with value "${err.value}" (${err.model?.modelName || 'unknown model'}).`,
+    );
   } else if (err?.code === 11000) {
     status = 409;
     code = 'CONFLICT';
