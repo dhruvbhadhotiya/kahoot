@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import * as gameController from '../controllers/game.controller.js';
+import * as reportController from '../controllers/report.controller.js';
 import { ROLES } from '../config/constants.js';
 import { requireAuth, requireRole } from '../middlewares/auth.js';
 import { joinLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 import {
   createGameSchema,
+  gameIdParamSchema,
   joinGameSchema,
   listGamesQuerySchema,
   pinParamSchema,
@@ -45,6 +47,20 @@ router.get(
   requireRole(ROLES.HOST, ROLES.ADMIN),
   validate(pinParamSchema, 'params'),
   gameController.hostState,
+);
+
+router.get(
+  '/:id/report',
+  requireRole(ROLES.HOST, ROLES.ADMIN),
+  validate(gameIdParamSchema, 'params'),
+  reportController.report,
+);
+
+router.get(
+  '/:id/report.csv',
+  requireRole(ROLES.HOST, ROLES.ADMIN),
+  validate(gameIdParamSchema, 'params'),
+  reportController.csv,
 );
 
 export default router;

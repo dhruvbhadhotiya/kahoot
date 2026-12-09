@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ListChecks, Loader2, Radio, Save } from 'lucide-react';
+import { ArrowLeft, ListChecks, Loader2, Radio, Save, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { gamesApi } from '../../api/games.js';
 import { quizzesApi } from '../../api/quizzes.js';
@@ -9,6 +9,7 @@ import {
   changeQuestionType,
   defaultQuestion,
   duplicateQuestion,
+  ensureQuestionShape,
   toQuizPayload,
   withDraftKeys,
 } from '../../lib/quizDraft.js';
@@ -17,6 +18,9 @@ import { cn } from '../../lib/cn.js';
 import QuestionList from '../../components/quiz/QuestionList.jsx';
 import QuestionEditor from '../../components/quiz/QuestionEditor.jsx';
 import QuizSettingsPanel from '../../components/quiz/QuizSettingsPanel.jsx';
+import AiGenerateModal from '../../components/ai/AiGenerateModal.jsx';
+import AiReviewModal from '../../components/ai/AiReviewModal.jsx';
+import HostOptionsModal from '../../components/game/HostOptionsModal.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -62,6 +66,9 @@ export default function QuizBuilder() {
   const [status, setStatus] = useState({ state: 'idle', message: 'Up to date' });
   const [activeKey, setActiveKey] = useState(null);
   const [hosting, setHosting] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiReview, setAiReview] = useState(null);
+  const [hostOpen, setHostOpen] = useState(false);
 
   const initialized = useRef(false);
   const editVersion = useRef(0);
@@ -229,7 +236,25 @@ export default function QuizBuilder() {
     mutate((previous) => ({ ...previous, ...patch }));
   };
 
-  const handleHost = async () => {
+  const handleAiGenerated = (data) => {
+    setAiOpen(false);
+    setAiReview(data);
+  };
+
+  const acceptAiDrafts = (drafts) => {
+    const questions = drafts.map((draft) => ensureQuestionShape(draft));
+    mutate((previous) => ({
+      ...previous,
+      questions: [...previous.questions, ...questions],
+    }));
+    setActiveKey(questions[0]?._key ?? activeKey);
+    setAiReview(null);
+    toast.success(
+      `${questions.length} AI question${questions.length === 1 ? '' : 's'} added — review and edit them.`,
+    );
+  };
+
+  const launchGame = async ({ teamMode }) => {
     if (!draft || hosting) return;
     if (!validation.valid) {
       toast.error('Fix the highlighted fields before hosting.');
@@ -241,7 +266,8 @@ export default function QuizBuilder() {
     }
     setHosting(true);
     try {
-      const game = await gamesApi.create({ quizId: draft.id });
+      const game = await gamesApi.create({ quizId: draft.id, teamMode });
+      setHostOpen(false);
       toast.success(`Game ${game.pin} is live.`);
       navigate(`/host/game/${game.pin}`);
     } catch (error) {
@@ -320,6 +346,9 @@ export default function QuizBuilder() {
             {status.state === 'saving' ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
             {status.message}
           </span>
+          <Button variant="secondary" onClick={() => setAiOpen(true)}>
+            <Sparkles className="h-4 w-4" /> AI generate
+          </Button>
           <Button
             variant="secondary"
             onClick={() => persist()}
@@ -328,7 +357,17 @@ export default function QuizBuilder() {
           >
             <Save className="h-4 w-4" /> Save
           </Button>
-          <Button onClick={handleHost} loading={hosting} disabled={status.state === 'saving'}>
+          <Button
+            onClick={() => {
+              if (!validation.valid) {
+                toast.error('Fix the highlighted fields before hosting.');
+                return;
+              }
+              setHostOpen(true);
+            }}
+            loading={hosting}
+            disabled={status.state === 'saving'}
+          >
             <Radio className="h-4 w-4" /> Host live
           </Button>
         </div>
@@ -378,6 +417,25 @@ export default function QuizBuilder() {
         Need to leave? Your last valid state is saved automatically. Invalid questions are never
         written to the server.
       </p>
+
+      <AiGenerateModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onGenerated={handleAiGenerated}
+      />
+      <AiReviewModal
+        open={Boolean(aiReview)}
+        data={aiReview}
+        onClose={() => setAiReview(null)}
+        onAccept={acceptAiDrafts}
+      />
+      <HostOptionsModal
+        open={hostOpen}
+        quizTitle={draft.title}
+        loading={hosting}
+        onClose={() => setHostOpen(false)}
+        onHost={launchGame}
+      />
     </div>
   );
 }

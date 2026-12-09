@@ -827,6 +827,7 @@ export class LiveGame {
         currentIndex: this.currentIndex,
         startedAt: this.startedAt,
         endedAt: this.endedAt,
+        teams: this.teams,
       },
       players: active.map((player) => ({
         playerId: player.playerId,

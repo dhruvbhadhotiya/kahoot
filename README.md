@@ -41,8 +41,8 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 | Quiz builder + library | ✅ Done |
 | Live game engine + sockets | ✅ Done |
 | Reconnect, pause, 300-player load test | ✅ Done |
-| AI generation, reports, admin | ⏳ M5 |
-| Slider questions + team mode | ⏳ M6 |
+| AI generation, reports, admin | ✅ Done |
+| Slider questions + team mode | ✅ Done |
 | Seed data, docs, polish | ⏳ M7 |
 
 ## Features
@@ -65,12 +65,14 @@ Built for the End-Term Full Stack examination (PS 04 · Kahoot Battle). No Kahoo
 - [x] Player reconnect by token, pause/resume, duplicate-socket handling
 - [x] Kick + device blocking, first-socket-wins duplicate sessions, stale-game boot cleanup
 - [x] 300-player load test — ack p95 **1.7 ms**, join p95 **202 ms** (see `docs/LOADTEST.md`)
+- [x] AI generation from a topic or text PDF, validated drafts, human review and regenerate
+- [x] Reports: per-question accuracy, hardest questions, player table, CSV
+- [x] Admin: metrics, users, role/active guards and public-quiz moderation
+- [x] Slider questions and team mode (auto-balanced teams, average, team podium)
 
 ### Planned (P0/P1)
 
-- [ ] AI generation from a topic or text PDF, with human review before saving
-- [ ] Reports: per-question accuracy, hardest questions, player table, CSV
-- [ ] Admin: users, moderation, live metrics
+- [ ] Deployment configs and final demo video (M7/submission)
 
 ## Architecture
 

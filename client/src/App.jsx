@@ -13,6 +13,7 @@ import QuizList from './pages/host/QuizList.jsx';
 import QuizBuilder from './pages/host/QuizBuilder.jsx';
 import HostGame from './pages/host/HostGame.jsx';
 import ReportList from './pages/host/ReportList.jsx';
+import Report from './pages/host/Report.jsx';
 import Library from './pages/host/Library.jsx';
 import Admin from './pages/admin/Admin.jsx';
 
@@ -41,6 +42,7 @@ export default function App() {
             <Route path="/host/quizzes" element={<QuizList />} />
             <Route path="/host/quizzes/:id/edit" element={<QuizBuilder />} />
             <Route path="/host/reports" element={<ReportList />} />
+            <Route path="/host/reports/:gameId" element={<Report />} />
             <Route path="/library" element={<Library />} />
           </Route>
         </Route>

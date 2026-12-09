@@ -3,7 +3,7 @@
 > Companion to `SPEC.md`. Work top to bottom; each milestone ends with a **Done when** gate.
 > Rule: do not start a milestone until the previous gate is green in a fresh browser session.
 
-**Current status:** M0–M4 complete. M5 next.
+**Current status:** M0–M6 complete. M7 next.
 
 ---
 
@@ -139,31 +139,55 @@ duplicate nickname rejected, answer-locked state, host skip, reconnect mid-quest
 
 ---
 
-## M5 — AI, reports, admin
+## M5 — AI, reports, admin ✅
 
 ### AI
 
-- [ ] `ai.service.js` provider interface: `gemini` + `mock`
-- [ ] `POST /ai/generate` multipart with PDF parse, 12k cap, Zod validation, one repair retry, `aijobs` record
-- [ ] `POST /ai/regenerate`
-- [ ] AI drawer + full review screen: edit/delete/regenerate, save via `POST /quizzes`, mock badge
-- [ ] Rate limit + clear errors (no key, bad PDF, provider failure)
+- [x] `ai.service.js` provider interface: `gemini` + `mock`
+- [x] `POST /ai/generate` multipart with PDF parse, 12k cap, Zod validation, one repair retry, `aijobs` record
+- [x] `POST /ai/regenerate`
+- [x] AI drawer + full review screen: edit/delete/regenerate, add to builder, mock badge
+- [x] Rate limit + clear errors (no key, bad PDF, provider failure)
 
 ### Reports
 
-- [ ] `report.service.js` (summary, per-question accuracy, hardest 3, player table)
-- [ ] `GET /games/:id/report` + `.csv` with RFC-4180 escaping and ownership checks
-- [ ] Report list page + report page (summary cards, Recharts chart, hardest callouts, sortable table, CSV button)
-- [ ] Works for seeded finished games and live-finished ones; reads `quizSnapshot`
+- [x] `report.service.js` (summary, per-question accuracy, hardest 3, player table)
+- [x] `GET /games/:id/report` + `.csv` with RFC-4180 escaping and ownership checks
+- [x] Report list page + report page (summary cards, Recharts chart, hardest callouts, player table, CSV button)
+- [x] Works for seeded finished games and live-finished ones; reads `quizSnapshot`
 
 ### Admin
 
-- [ ] `GET /admin/metrics` from engine registry + DB
-- [ ] Users list + activate/deactivate + role change guards (no self-deactivate, keep one admin)
-- [ ] Public quiz moderation + delete
-- [ ] Admin page with polling, demo-mode badge for memory DB
+- [x] `GET /admin/metrics` from engine registry + DB
+- [x] Users list + activate/deactivate + role change guards (no self-deactivate, keep one admin)
+- [x] Public quiz moderation + delete
+- [x] Admin page with polling, demo-mode badge for memory DB
 
-**Done when:** upload a text PDF → 10 validated drafts → edit one → save → host the quiz; the builder rejects an invalid AI question; a finished game's report matches the played scores and CSV opens in Excel; admin can deactivate a host and that host's next request is 401/403.
+**Done when:** upload a text PDF → validated drafts → review → add; the builder rejects an invalid AI question; a finished game's report matches the played scores and CSV opens in Excel; admin can deactivate a host and that host's next request is 401/403. ✅
+
+**Verified:**
+- Real generated PDF → `pdf-parse` → 2 validated mock drafts (HTTP 201).
+- Browser: AI generate → review → regenerate → add 3 → autosave to 8 questions.
+- Report page with chart, hardest question, player table, CSV download; API JSON/CSV tests.
+- Admin metrics/users/moderation; self-deactivate and last-admin guards.
+- 80 server tests pass.
+
+---
+
+## M6 — Bonuses (slider + team mode) ✅
+
+- [x] Slider question type in builder, validation, scoring, player slider UI, reveal histogram
+- [x] Team mode toggle at launch, preset 4 teams, round-robin assignment, team shown on phone/lobby
+- [x] Team score = average; team leaderboard top 5; podium includes winning team
+- [x] Report includes team column/summary
+- [x] Both default OFF so the core demo path is unchanged
+
+**Done when:** a slider question scores by tolerance and speed; team mode shows the same individual winner plus a correct team average; toggling team mode off leaves everything identical to M3. ✅
+
+**Verified:**
+- Slider scored by tolerance/speed in the playthrough and appears in the report distribution.
+- Host launch modal → Team mode → Aditya/Meera auto-assigned Red/Blue → team averages in leaderboard → “Winning team” on podium → team report.
+- 80 tests still green; no page errors.
 
 ---
 

@@ -169,7 +169,7 @@ CLIENT_URL=http://localhost:5173
 # AI (leave key empty to use the deterministic mock provider)
 AI_PROVIDER=gemini           # gemini | mock
 GEMINI_API_KEY=
-AI_MODEL=gemini-2.0-flash
+AI_MODEL=gemini-2.5-flash
 
 # Media (optional; falls back to local uploads/)
 CLOUDINARY_URL=

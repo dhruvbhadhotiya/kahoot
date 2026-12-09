@@ -30,6 +30,7 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import ConfirmDialog from '../../components/ui/ConfirmDialog.jsx';
 import Modal from '../../components/ui/Modal.jsx';
+import HostOptionsModal from '../../components/game/HostOptionsModal.jsx';
 import Input from '../../components/ui/Input.jsx';
 
 const PAGE_SIZE = 12;
@@ -181,6 +182,7 @@ export default function QuizList() {
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [hostTarget, setHostTarget] = useState(null);
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -200,9 +202,10 @@ export default function QuizList() {
   });
 
   const hostMutation = useMutation({
-    mutationFn: (quizId) => gamesApi.create({ quizId }),
+    mutationFn: ({ quizId, teamMode }) => gamesApi.create({ quizId, teamMode }),
     onSuccess: (game) => {
       toast.success(`Game ${game.pin} is live.`);
+      setHostTarget(null);
       queryClient.invalidateQueries({ queryKey: ['games'] });
       navigate(`/host/game/${game.pin}`);
     },
@@ -299,7 +302,8 @@ export default function QuizList() {
           {quizzes.map((quiz) => {
             const duplicatePending =
               duplicateMutation.isPending && duplicateMutation.variables === quiz.id;
-            const hosting = hostMutation.isPending && hostMutation.variables === quiz.id;
+            const hosting =
+              hostMutation.isPending && hostMutation.variables?.quizId === quiz.id;
             const isPublic = quiz.visibility === 'PUBLIC';
             return (
               <article key={quiz.id} className="card group overflow-hidden">
@@ -355,7 +359,7 @@ export default function QuizList() {
                   <div className="ml-auto flex items-center gap-0.5">
                     <button
                       type="button"
-                      onClick={() => hostMutation.mutate(quiz.id)}
+                      onClick={() => setHostTarget(quiz)}
                       disabled={hosting}
                       className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-brand-soft hover:text-brand disabled:opacity-50"
                       title="Host live"
@@ -425,6 +429,16 @@ export default function QuizList() {
       ) : null}
 
       <NewQuizModal open={createOpen} onClose={() => setCreateOpen(false)} />
+
+      <HostOptionsModal
+        open={Boolean(hostTarget)}
+        quizTitle={hostTarget?.title}
+        loading={hostMutation.isPending}
+        onClose={() => setHostTarget(null)}
+        onHost={({ teamMode }) =>
+          hostMutation.mutate({ quizId: hostTarget.id, teamMode })
+        }
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

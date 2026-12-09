@@ -122,3 +122,31 @@ Files created: ... Decisions: ... Bugs found: ...
 - Kicked player blocked on rejoin from the same device with a new nickname (403).
 - Phone reload at podium restored the final rank.
 - `npm run loadtest`: **300/300 joined · 1500/1500 answers acked · join p95 201.9 ms · socket p95 1045.8 ms · ack p95 1.7 ms · 0 errors** → PASS. Raw result in `docs/loadtest-300.json`.
+
+### M5 — AI, reports, admin
+
+**Prompt**
+> Add AI generation from a topic or PDF with validated drafts and human review; reports with per-question accuracy, hardest questions, player results and CSV; and an admin panel for metrics, users and public-quiz moderation.
+
+**Outcome**
+- AI: Gemini JSON provider + deterministic mock, `pdf-parse` with 12k cap, Zod validation + one repair retry, `aijobs` records, regenerate, in-builder generate/review modals.
+- Reports: `report.service.js` recomputes stats from the played answers, JSON + CSV endpoints with owner checks, report list/detail pages with Recharts, hardest callouts and CSV download.
+- Admin: metrics (registry + DB), users with role/active guards, public moderation, delete, polling UI.
+- Tests: 10 more (80 total).
+
+**Verified**
+- Generated a real PDF with Chrome, uploaded it, and received validated drafts (201).
+- Browser: AI review → regenerate → add 3 questions → autosave; report + CSV; admin metrics/users/unpublish; no page errors.
+
+### M6 — Slider + team mode
+
+**Prompt**
+> Finish the chosen bonuses: confirm slider scoring end-to-end and add a team-mode launch option with round-robin teams, averages, a team podium and team report.
+
+**Outcome**
+- Launch modal (solo/team) in the quiz grid and builder; team mode default off.
+- Team names/colours in the projector lobby, phone badge, team average leaderboard, winning team on the podium and team columns in the report.
+- Slider already covered by the question editor, player control, scoring and reveal histogram.
+
+**Verified**
+- Team E2E: two phones auto-assigned Red/Blue, Q1/Q2 played, winning team on podium, “Team averages” in the report; no page errors.

@@ -55,7 +55,7 @@ function HostLoader() {
   );
 }
 
-function PlayerChip({ player, teamColor, onKick }) {
+function PlayerChip({ player, teamColor, teamName, onKick }) {
   return (
     <div className="group flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2">
       <span
@@ -63,9 +63,12 @@ function PlayerChip({ player, teamColor, onKick }) {
         style={{ backgroundColor: teamColor || '#FFFFFF' }}
         aria-hidden="true"
       />
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
-        {player.nickname}
-      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-white">{player.nickname}</p>
+        {teamName ? (
+          <p className="truncate text-[10px] font-medium text-white/45">{teamName}</p>
+        ) : null}
+      </div>
       <span
         className={cn('h-1.5 w-1.5 rounded-full', player.connected ? 'bg-answer-green' : 'bg-white/30')}
         title={player.connected ? 'Connected' : 'Offline'}
@@ -98,6 +101,11 @@ function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
           <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
             {players.length} player{players.length === 1 ? '' : 's'}
           </span>
+          {game.teamMode ? (
+            <span className="rounded-full bg-[#FFF4CC] px-3 py-1 text-xs font-bold text-[#7A5A00]">
+              Team mode
+            </span>
+          ) : null}
         </div>
 
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -154,16 +162,13 @@ function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
         ) : (
           <div className="mt-4 grid max-h-[52vh] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
             {players.map((player) => {
-              const teamPreset = player.teamId
-                ? { red: '#E21B3C', blue: '#1368CE', yellow: '#D89E00', green: '#26890C' }[
-                    player.teamId
-                  ]
-                : null;
+              const team = game.teams?.find((entry) => entry.id === player.teamId);
               return (
                 <PlayerChip
                   key={player.playerId}
                   player={player}
-                  teamColor={teamPreset}
+                  teamColor={team?.color}
+                  teamName={team?.name}
                   onKick={onKick}
                 />
               );
