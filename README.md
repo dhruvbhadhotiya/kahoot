@@ -27,6 +27,17 @@ are used.
 - Deployment: local-first (Render/Vercel configs can be added on submission day)
 - Demo video: _pending_
 
+## Run in 30 seconds
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. No MongoDB or `.env` is required: the server starts an in-memory
+MongoDB and seeds the demo data automatically. See [`RUN.md`](RUN.md) for the full guide,
+troubleshooting and real-database setup.
+
 ## Tech Stack
 
 | Layer | Libraries |
