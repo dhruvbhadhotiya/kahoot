@@ -1,0 +1,97 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Cache mongodb-memory-server binary
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: |
+            mongodb-binaries-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix server --no-audit --no-fund
+          npm ci --prefix client --no-audit --no-fund
+
+      - name: Server tests
+        run: npm --prefix server test
+
+      - name: Client tests
+        run: npm --prefix client test
+
+      - name: Client build
+        run: npm --prefix client run build
+
+  deploy:
+    name: Deploy to Azure VM
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, quizblitz]
+    timeout-minutes: 15
+
+    steps:
+      - name: Pull, build and restart on the VM
+        run: |
+          set -euo pipefail
+          export NVM_DIR="$HOME/.nvm"
+          . "$NVM_DIR/nvm.sh"
+
+          cd "$HOME/kahoot"
+          echo "Deploying commit: $GITHUB_SHA"
+          git fetch --prune origin main
+          git reset --hard origin/main
+          git log -1 --oneline
+
+          npm ci --prefix server --no-audit --no-fund
+          npm ci --prefix client --no-audit --no-fund
+          npm --prefix client run build
+
+          sudo rsync -a --delete client/dist/ /var/www/quizblitz/
+          pm2 restart quizblitz --update-env
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/api/v1/health >/dev/null; then
+              echo "Health check passed on attempt ${attempt}"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Health check failed after 30 seconds" >&2
+          pm2 logs quizblitz --lines 40 --nostream || true
+          exit 1

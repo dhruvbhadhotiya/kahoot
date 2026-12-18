@@ -10,6 +10,8 @@
     "dev": "concurrently -n server,client -c magenta,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "test:all": "npm test && npm --prefix client test",
     "build": "npm --prefix client run build"
   },
   "devDependencies": {

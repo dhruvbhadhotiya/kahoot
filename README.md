@@ -179,6 +179,8 @@ on `/host/reports`.
 | `npm run dev` | Run API + Vite together |
 | `npm run seed` | Seed demo data |
 | `npm test` | Server unit + integration tests (Vitest) |
+| `npm run test:client` | Client unit + component tests (Vitest + Testing Library) |
+| `npm run test:all` | Server + client test suites |
 | `npm run loadtest` | 300 simulated players, 5 questions, latency report |
 | `npm run build` | Production build of the client |
 
@@ -192,7 +194,8 @@ on `/host/reports`.
 ## Testing
 
 ```bash
-npm test        # 82 tests: scoring, engine, auth, quiz, game, reports, AI, admin, seed
+npm test             # 82 server tests: scoring, engine, auth, quiz, game, reports, AI, admin, seed
+npm run test:client  # 82 client tests: validation, drafts, API client, hooks, UI components
 npm run loadtest
 ```
 
