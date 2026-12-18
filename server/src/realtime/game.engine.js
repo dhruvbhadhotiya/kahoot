@@ -23,6 +23,7 @@ const noop = () => {};
  *
  * Emitter contract:
  *   emitToAll(event, payload)
+ *   emitToPlayers(event, payload)
  *   emitToHost(event, payload)
  *   emitToPlayer(playerId, event, payload)
  */
@@ -36,6 +37,7 @@ export class LiveGame {
     questions,
     teams = [],
     teamMode = false,
+    showQuestionToPlayers = false,
     hooks = {},
     emitter,
     now = () => Date.now(),
@@ -56,6 +58,7 @@ export class LiveGame {
     this.questions = questions;
     this.teams = teams;
     this.teamMode = Boolean(teamMode);
+    this.showQuestionToPlayers = Boolean(showQuestionToPlayers);
 
     this.phase = 'LOBBY';
     this.status = 'LOBBY';
@@ -93,6 +96,10 @@ export class LiveGame {
 
   emitToAll(event, payload) {
     this.emitter?.emitToAll?.(event, payload);
+  }
+
+  emitToPlayers(event, payload) {
+    this.emitter?.emitToPlayers?.(event, payload);
   }
 
   emitToHost(event, payload) {
@@ -246,7 +253,8 @@ export class LiveGame {
     this.phaseEndsAt = this.endsAt;
 
     this.scheduleReveal();
-    this.emitToAll('question:show', this.publicQuestion());
+    this.emitToHost('question:show', this.publicQuestion());
+    this.emitToPlayers('question:show', this.playerQuestion());
     this.emitToHost('question:host', this.hostQuestion());
     this.emitToHost('answer:count', this.counts());
 
@@ -579,6 +587,23 @@ export class LiveGame {
     return this.locked;
   }
 
+  setShowQuestionToPlayers(enabled) {
+    this.showQuestionToPlayers = Boolean(enabled);
+    this.emitToAll('game:settings', {
+      showQuestionToPlayers: this.showQuestionToPlayers,
+    });
+
+    if (this.phase === 'QUESTION' && this.currentIndex >= 0) {
+      const question = this.questions[this.currentIndex];
+      this.emitToPlayers('question:content', {
+        index: this.currentIndex,
+        text: this.showQuestionToPlayers ? question.text || '' : null,
+        imageUrl: this.showQuestionToPlayers ? question.imageUrl || '' : null,
+      });
+    }
+    return this.showQuestionToPlayers;
+  }
+
   kick(playerId) {
     const player = this.getPlayer(playerId);
     if (!player) throw new AppError(404, 'PLAYER_NOT_FOUND', 'That player is not in this game.');
@@ -724,6 +749,13 @@ export class LiveGame {
     };
   }
 
+  playerQuestion() {
+    const question = this.publicQuestion();
+    if (!question || this.showQuestionToPlayers) return question;
+    const { text: _text, imageUrl: _imageUrl, ...hidden } = question;
+    return hidden;
+  }
+
   hostQuestion() {
     if (this.currentIndex < 0) return null;
     const question = this.questions[this.currentIndex];
@@ -770,6 +802,7 @@ export class LiveGame {
         paused: this.paused,
         pauseReason: this.pauseReason,
         locked: this.locked,
+        showQuestionToPlayers: this.showQuestionToPlayers,
         teamMode: this.teamMode,
         playerCount: this.activePlayers().length,
         totalQuestions: this.questions.length,
@@ -787,7 +820,7 @@ export class LiveGame {
         answered: Boolean(currentAnswer),
         kicked: player.kicked,
       },
-      question: inQuestionPhases ? this.publicQuestion() : null,
+      question: inQuestionPhases ? this.playerQuestion() : null,
       myAnswer: currentAnswer
         ? {
             optionIds: currentAnswer.optionIds,
@@ -821,6 +854,7 @@ export class LiveGame {
         paused: this.paused,
         pauseReason: this.pauseReason,
         locked: this.locked,
+        showQuestionToPlayers: this.showQuestionToPlayers,
         teamMode: this.teamMode,
         playerCount: active.length,
         totalQuestions: this.questions.length,

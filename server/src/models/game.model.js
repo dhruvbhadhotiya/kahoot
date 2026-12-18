@@ -68,6 +68,7 @@ const gameSchema = new mongoose.Schema(
     },
     paused: { type: Boolean, default: false },
     locked: { type: Boolean, default: false },
+    showQuestionToPlayers: { type: Boolean, default: false },
     teamMode: { type: Boolean, default: false },
     quizTitle: { type: String, required: true, trim: true },
     quizSnapshot: {

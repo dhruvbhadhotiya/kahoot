@@ -33,6 +33,7 @@ function createGame(overrides = {}) {
   const events = [];
   const emitter = {
     emitToAll: (event, payload) => events.push({ to: 'all', event, payload }),
+    emitToPlayers: (event, payload) => events.push({ to: 'players', event, payload }),
     emitToHost: (event, payload) => events.push({ to: 'host', event, payload }),
     emitToPlayer: (playerId, event, payload) =>
       events.push({ to: 'player', playerId, event, payload }),
@@ -138,7 +139,9 @@ describe('game phases', () => {
     game.next();
     game.next();
 
-    const shows = events.filter((entry) => entry.event === 'question:show');
+    const shows = events.filter(
+      (entry) => entry.to === 'players' && entry.event === 'question:show',
+    );
     expect(shows).toHaveLength(2);
     expect(shows[1].payload.index).toBe(1);
   });
@@ -295,6 +298,70 @@ describe('game phases', () => {
 });
 
 describe('snapshots and leaks', () => {
+  it('defaults to hiding the question on student screens and broadcasts visibility changes', () => {
+    const { game, events } = createGame();
+    expect(game.playerSnapshot('p1').game.showQuestionToPlayers).toBe(false);
+    expect(game.hostSnapshot().game.showQuestionToPlayers).toBe(false);
+
+    game.start();
+
+    const playerShow = events.find(
+      (entry) => entry.to === 'players' && entry.event === 'question:show',
+    );
+    const hostShow = events.find(
+      (entry) => entry.to === 'host' && entry.event === 'question:show',
+    );
+    expect(playerShow.payload).not.toHaveProperty('text');
+    expect(playerShow.payload).not.toHaveProperty('imageUrl');
+    expect(hostShow.payload.text).toBe('What is a deadlock?');
+    expect(game.playerSnapshot('p1').question).not.toHaveProperty('text');
+    expect(game.playerSnapshot('p1').question).not.toHaveProperty('imageUrl');
+    expect(game.hostSnapshot().question.text).toBe('What is a deadlock?');
+
+    expect(game.setShowQuestionToPlayers(true)).toBe(true);
+    expect(game.playerSnapshot('p1').game.showQuestionToPlayers).toBe(true);
+    expect(game.hostSnapshot().game.showQuestionToPlayers).toBe(true);
+    expect(game.playerSnapshot('p1').question.text).toBe('What is a deadlock?');
+    expect(lastEvent(events, 'game:settings')).toMatchObject({
+      to: 'all',
+      payload: { showQuestionToPlayers: true },
+    });
+    expect(lastEvent(events, 'question:content')).toMatchObject({
+      to: 'players',
+      payload: {
+        index: 0,
+        text: 'What is a deadlock?',
+        imageUrl: '',
+      },
+    });
+
+    // Toggling mid-question does not disturb the active timer or answers.
+    const endsAt = game.endsAt;
+    game.submitAnswer('p1', { optionIds: ['a'] }, { receivedAt: Date.now() + 1000 });
+    expect(game.setShowQuestionToPlayers(false)).toBe(false);
+    expect(game.endsAt).toBe(endsAt);
+    expect(game.phase).toBe('QUESTION');
+    expect(game.playerSnapshot('p1').game.showQuestionToPlayers).toBe(false);
+    expect(game.playerSnapshot('p1').question).not.toHaveProperty('text');
+    expect(lastEvent(events, 'question:content')).toMatchObject({
+      to: 'players',
+      payload: { index: 0, text: null, imageUrl: null },
+    });
+  });
+
+  it('sends full question content to players when the host opts in before starting', () => {
+    const { game, events } = createGame();
+    game.setShowQuestionToPlayers(true);
+    game.start();
+
+    const playerShows = events.filter(
+      (entry) => entry.to === 'players' && entry.event === 'question:show',
+    );
+    expect(playerShows).toHaveLength(1);
+    expect(playerShows[0].payload.text).toBe('What is a deadlock?');
+    expect(game.playerSnapshot('p1').question.text).toBe('What is a deadlock?');
+  });
+
   it('never sends correct option flags in a player question payload', () => {
     const { game } = createGame();
     game.start();

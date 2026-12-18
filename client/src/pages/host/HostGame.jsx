@@ -86,7 +86,7 @@ function PlayerChip({ player, teamColor, teamName, onKick }) {
   );
 }
 
-function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
+function LobbyView({ snapshot, pending, onStart, onLock, onKick, onToggleQuestionVisibility }) {
   const { game, players = [] } = snapshot;
   const joinUrl = `${window.location.origin}/join/${game.pin}`;
   const openedOnLocalhost = ['localhost', '127.0.0.1', '::1'].includes(
@@ -119,7 +119,8 @@ function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
             <p className="font-semibold text-ink">Scan or open</p>
             <p className="mt-1 break-all text-xs">{joinUrl}</p>
             <p className="mt-3 text-xs leading-relaxed">
-              Players see only the shape buttons on their phone. The question lives on this screen.
+              Players answer from their phone. Turn on phone display below to also show the
+              question text on every student screen.
             </p>
           </div>
         </div>
@@ -151,6 +152,53 @@ function LobbyView({ snapshot, pending, onStart, onLock, onKick }) {
             Lobby is locked — new players cannot join.
           </p>
         ) : null}
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={Boolean(game.showQuestionToPlayers)}
+          onClick={onToggleQuestionVisibility}
+          disabled={Boolean(pending)}
+          className="mt-5 flex w-full items-start gap-3 rounded-xl border border-line bg-canvas px-3 py-2.5 text-left transition hover:border-brand/40 disabled:opacity-60"
+        >
+          <span
+            className={cn(
+              'mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg',
+              game.showQuestionToPlayers ? 'bg-brand text-white' : 'bg-white text-muted',
+            )}
+          >
+            {game.showQuestionToPlayers ? (
+              <Eye className="h-4 w-4" />
+            ) : (
+              <EyeOff className="h-4 w-4" />
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-sm font-bold text-ink">Show question on student phones</span>
+              <span
+                className={cn(
+                  'relative h-5 w-9 shrink-0 rounded-full transition',
+                  game.showQuestionToPlayers ? 'bg-brand' : 'bg-line',
+                )}
+                aria-hidden="true"
+              >
+                <span
+                  className={cn(
+                    'absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all',
+                    game.showQuestionToPlayers ? 'left-[1.125rem]' : 'left-0.5',
+                  )}
+                />
+              </span>
+            </span>
+            <span className="mt-1 block text-xs leading-relaxed text-muted">
+              {game.showQuestionToPlayers
+                ? 'On — students see the question text and image on their phones.'
+                : 'Off — the question only appears on this screen. You can change this any time.'}
+            </span>
+          </span>
+        </button>
+
         {players.length === 0 ? (
           <p className="mt-4 text-sm text-muted">Waiting for the first player to join…</p>
         ) : null}
@@ -496,6 +544,20 @@ export default function HostGame() {
           ? { ...previous, game: { ...previous.game, paused: false, pauseReason: null } }
           : previous,
       );
+    const onSettings = (settings) =>
+      setSnapshot((previous) =>
+        previous
+          ? {
+              ...previous,
+              game: {
+                ...previous.game,
+                ...(typeof settings?.showQuestionToPlayers === 'boolean'
+                  ? { showQuestionToPlayers: settings.showQuestionToPlayers }
+                  : {}),
+              },
+            }
+          : previous,
+      );
     const onEnded = () =>
       setSnapshot((previous) =>
         previous ? { ...previous, game: { ...previous.game, phase: 'ENDED' } } : previous,
@@ -515,6 +577,7 @@ export default function HostGame() {
     connection.on('game:podium', onPodium);
     connection.on('game:paused', onPaused);
     connection.on('game:resumed', onResumed);
+    connection.on('game:settings', onSettings);
     connection.on('game:ended', onEnded);
 
     return () => {
@@ -599,6 +662,11 @@ export default function HostGame() {
   const phase = game.phase;
   const gameId = game.id;
 
+  const toggleQuestionVisibility = () =>
+    control('host:set-question-visibility', {
+      showQuestionToPlayers: !game.showQuestionToPlayers,
+    });
+
   const handleEnd = () => {
     control('host:end', {}, (response) => {
       setEndOpen(false);
@@ -632,6 +700,35 @@ export default function HostGame() {
               {connected ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
               {connected ? 'Live' : 'Reconnecting'}
             </span>
+            {['QUESTION', 'REVEAL', 'LEADERBOARD'].includes(phase) ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(game.showQuestionToPlayers)}
+                onClick={toggleQuestionVisibility}
+                disabled={Boolean(pending)}
+                className={cn(
+                  'inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition disabled:opacity-50',
+                  game.showQuestionToPlayers
+                    ? 'border-[#FFD84D]/50 bg-[#FFD84D]/15 text-[#FFD84D]'
+                    : 'border-white/15 text-white/70 hover:bg-white/10 hover:text-white',
+                )}
+                title={
+                  game.showQuestionToPlayers
+                    ? 'Hide question on student phones'
+                    : 'Show question on student phones'
+                }
+              >
+                {game.showQuestionToPlayers ? (
+                  <Eye className="h-4 w-4" />
+                ) : (
+                  <EyeOff className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {game.showQuestionToPlayers ? 'Questions on phones' : 'Big screen only'}
+                </span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={toggleSound}
@@ -659,6 +756,7 @@ export default function HostGame() {
             onStart={() => control('host:start')}
             onLock={() => control('host:lock', { locked: !game.locked })}
             onKick={(playerId) => control('host:kick', { playerId })}
+            onToggleQuestionVisibility={toggleQuestionVisibility}
           />
         ) : null}
 

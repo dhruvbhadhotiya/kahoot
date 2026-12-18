@@ -40,7 +40,7 @@ The last socket wins for a player; older sockets receive `session:replaced` and 
 | `host:sync` | C→S | ack callback | Host snapshot on demand |
 | `host:state` | S→host | snapshot | Sent on connection/reconnect; includes the answer key |
 | `lobby:players` | S→all | `{players:[{playerId,nickname,teamId,connected}],count,locked}` | Batched to 1 per **500 ms** |
-| `question:show` | S→all | `{index,total,type,text,imageUrl,options:[{id,text}],slider?,timeLimitSec,releasedAt,serverNow,remainingMs}` | **Never** contains `isCorrect` or accepted answers |
+| `question:show` | S→host / S→players | `{index,total,type,text?,imageUrl?,options:[{id,text}],slider?,timeLimitSec,releasedAt,serverNow,remainingMs}` | Host gets full content. Players get the same payload with `text`/`imageUrl` **omitted** unless the host enabled `showQuestionToPlayers`. **Never** contains `isCorrect` or accepted answers |
 | `question:host` | S→host | `question:show` + `{correctIds,correctValue,tolerance,acceptedAnswers,explanation}` | Answer key for the projector |
 | `question:time` | S→all | `{index,releasedAt,serverNow,remainingMs}` | Re-sync after pause/resume |
 | `answer:submit` | C→S | `{questionIndex,optionIds?,text?,sliderValue?,rttMs?,clientElapsedMs?}` | Ack below |
@@ -51,6 +51,8 @@ The last socket wins for a player; older sockets receive `session:replaced` and 
 | `leaderboard` | S→all | `{top:[{rank,playerId,nickname,score,delta,teamId}],teams:[...],total}` | Top 5 + team averages |
 | `game:podium` | S→all | `{top3:[...],teams:[...],totalPlayers}` | |
 | `player:final` | S→player | `{rank,score,correctCount,accuracy}` | Final rank |
+| `game:settings` | S→all | `{showQuestionToPlayers}` | Host toggles whether the question text/image is shown on student screens |
+| `question:content` | S→players | `{index,text,imageUrl}` (`null` when hidden) | Sent when the host toggles visibility during an open question |
 | `game:paused` / `game:resumed` | S→all | `{reason}` / `{}` | Timer frozen/shifted |
 | `player:kicked` | S→player | `{reason}` | Followed by disconnect |
 | `session:replaced` | S→old socket | `{reason}` | Duplicate tab/device |
@@ -58,7 +60,7 @@ The last socket wins for a player; older sockets receive `session:replaced` and 
 | `ping:app` | C→S | `{t0}` ack `{t0,serverNow}` | RTT for latency compensation every 5 s |
 | `app:error` | S→any | `{code,message}` | Non-fatal server errors |
 
-Host controls: `host:start`, `host:next`, `host:skip`, `host:end`, `host:lock` (`{locked}`), `host:kick` (`{playerId}`), `host:pause`, `host:resume`. They use ack callbacks: `{ok:true,data}` / `{ok:false,code,message}`.
+Host controls: `host:start`, `host:next`, `host:skip`, `host:end`, `host:lock` (`{locked}`), `host:set-question-visibility` (`{showQuestionToPlayers}`), `host:kick` (`{playerId}`), `host:pause`, `host:resume`. They use ack callbacks: `{ok:true,data}` / `{ok:false,code,message}`. Both `host:state` and `player:state` snapshots include `game.showQuestionToPlayers` (default `false`).
 
 ## Scoring fairness
 

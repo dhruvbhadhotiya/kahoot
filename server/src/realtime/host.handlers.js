@@ -71,6 +71,19 @@ export const registerHostHandlers = (io, socket, live) => {
     }),
   );
 
+  socket.on('host:set-question-visibility', (payload, ack) =>
+    run(ack, async () => {
+      if (typeof payload?.showQuestionToPlayers !== 'boolean') {
+        const error = new Error('Provide a boolean showQuestionToPlayers value.');
+        error.code = 'INVALID_PAYLOAD';
+        throw error;
+      }
+      const showQuestionToPlayers = live.setShowQuestionToPlayers(payload.showQuestionToPlayers);
+      await Game.updateOne({ _id: live.id }, { $set: { showQuestionToPlayers } });
+      return { showQuestionToPlayers };
+    }),
+  );
+
   socket.on('host:kick', (payload, ack) =>
     run(ack, async () => {
       const playerId = payload?.playerId;

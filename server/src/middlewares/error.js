@@ -56,6 +56,22 @@ export const errorHandler = (err, req, res, next) => {
     status = 401;
     code = 'TOKEN_INVALID';
     message = 'Your session has expired. Sign in again.';
+  } else if (err?.type === 'entity.parse.failed') {
+    status = 400;
+    code = 'INVALID_JSON';
+    message = 'Request body is not valid JSON.';
+  } else if (err?.type === 'entity.too.large') {
+    status = 413;
+    code = 'PAYLOAD_TOO_LARGE';
+    message = 'Request body is too large.';
+  } else if (err?.type === 'charset.unsupported' || err?.type === 'encoding.unsupported') {
+    status = 415;
+    code = 'UNSUPPORTED_ENCODING';
+    message = 'That request encoding is not supported.';
+  } else if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {
+    status = err.status;
+    code = 'BAD_REQUEST';
+    message = 'That request could not be read.';
   }
 
   if (status >= 500) {

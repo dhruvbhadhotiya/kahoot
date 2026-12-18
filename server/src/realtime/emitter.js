@@ -42,6 +42,10 @@ export const createGameEmitter = (gameId) => {
       ioRef?.to(room).emit(event, payload);
     },
 
+    emitToPlayers(event, payload) {
+      ioRef?.to(room).except(host).emit(event, payload);
+    },
+
     emitToHost(event, payload) {
       if (event === 'answer:count') {
         pendingCount = payload;

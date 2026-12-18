@@ -257,6 +257,21 @@ function QuestionView({
         </div>
       ) : null}
 
+      {snapshot.game.showQuestionToPlayers ? (
+        <div className="mb-3 rounded-2xl bg-white px-4 py-3 text-ink shadow-card">
+          <p className="break-words font-display text-lg font-extrabold leading-snug">
+            {question.text}
+          </p>
+          {question.imageUrl ? (
+            <img
+              src={question.imageUrl}
+              alt=""
+              className="mt-3 max-h-44 w-full rounded-xl object-cover"
+            />
+          ) : null}
+        </div>
+      ) : null}
+
       {isSingle ? (
         <>
           <p className="mb-2 text-center text-xs font-semibold text-white/55">
@@ -729,6 +744,37 @@ function PlayerGame({ session }) {
           ? { ...previous, game: { ...previous.game, paused: false, pauseReason: null } }
           : previous,
       );
+    const onSettings = (settings) => {
+      const showQuestionToPlayers = settings?.showQuestionToPlayers;
+      setSnapshot((previous) => {
+        if (!previous) return previous;
+        const nextGame =
+          typeof showQuestionToPlayers === 'boolean'
+            ? { ...previous.game, showQuestionToPlayers }
+            : previous.game;
+
+        let nextQuestion = previous.question;
+        if (showQuestionToPlayers === false && nextQuestion) {
+          const { text: _text, imageUrl: _imageUrl, ...hiddenQuestion } = nextQuestion;
+          nextQuestion = hiddenQuestion;
+        }
+
+        return nextQuestion === previous.question && nextGame === previous.game
+          ? previous
+          : { ...previous, game: nextGame, question: nextQuestion };
+      });
+    };
+    const onQuestionContent = (content) => {
+      setSnapshot((previous) => {
+        if (!previous?.question || previous.question.index !== content?.index) return previous;
+        const nextQuestion = { ...previous.question };
+        if (content.text) nextQuestion.text = content.text;
+        else delete nextQuestion.text;
+        if (content.imageUrl) nextQuestion.imageUrl = content.imageUrl;
+        else delete nextQuestion.imageUrl;
+        return { ...previous, question: nextQuestion };
+      });
+    };
     const onEnded = () =>
       setSnapshot((previous) =>
         previous
@@ -762,6 +808,8 @@ function PlayerGame({ session }) {
     connection.on('player:final', onFinal);
     connection.on('game:paused', onPaused);
     connection.on('game:resumed', onResumed);
+    connection.on('game:settings', onSettings);
+    connection.on('question:content', onQuestionContent);
     connection.on('game:ended', onEnded);
     connection.on('player:kicked', onKicked);
     connection.on('session:replaced', onReplaced);
@@ -883,7 +931,7 @@ function PlayerGame({ session }) {
   const phase = snapshot.game.phase;
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-brand text-white">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-brand text-white">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.08]"
         style={{
